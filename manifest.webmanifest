@@ -1,0 +1,19 @@
+{
+  "name": "NAV — بداية طريقك",
+  "short_name": "NAV",
+  "description": "تطبيق يساعد الشباب اللي بيسيبوا دور الرعاية عند 18 على إيجاد سكن وشغل ودعم.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A1A2F",
+  "theme_color": "#0A1A2F",
+  "categories": ["social", "lifestyle"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
