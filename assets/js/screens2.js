@@ -44,7 +44,7 @@
       '<div class="body"><div class="row-top">' +
       '<span class="ico warm">' + I.job + '</span>' +
       '<div class="t"><h3>' + esc(j.title) + '</h3>' +
-      '<div class="meta"><span>' + esc(j.company) + '</span><span>' + esc(j.area) + '، ' + esc(j.city) + '</span><span>' + esc(j.hours) + '</span></div></div>' +
+      '<div class="meta"><span class="demo-tag">جهة تجريبية</span><span>' + esc(j.company) + '</span><span>' + esc(j.area) + '، ' + esc(j.city) + '</span><span>' + esc(j.hours) + '</span></div></div>' +
       '</div>' +
       '<div class="row"><span class="price">' + num(j.salary) + ' <small>ج.م / ' + j.period + '</small></span>' +
       '<span class="tag ' + (j.level === 'مناسب لمبتدئين' ? 'ok' : '') + '">' + esc(j.level) + '</span>' +
@@ -63,7 +63,7 @@
       html: '<div class="sheet flat">' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag warm">' + esc(j.type) + '</span><span class="tag">' + esc(j.level) + '</span></div>' +
         '<h2 style="font-size:22px;margin:12px 0 4px;letter-spacing:-.01em">' + esc(j.title) + '</h2>' +
-        '<p class="muted" style="margin:0;font-size:13.5px">' + esc(j.company) + ' · ' + esc(j.area) + '، ' + esc(j.city) + '</p>' +
+        '<p class="muted" style="margin:0;font-size:13.5px">' + esc(j.company) + ' · ' + esc(j.area) + '، ' + esc(j.city) + ' <span class="demo-tag">جهة تجريبية</span></p>' +
         '<div class="dl">' +
         row('الأجر', num(j.salary) + ' ج.م / ' + j.period) +
         row('المواعيد', j.hours) +
@@ -96,13 +96,13 @@
       html: '<div class="wrap">' +
         '<div class="card pad" style="margin-bottom:18px"><div style="display:flex;gap:10px;align-items:center">' +
         '<span class="q-ico" style="width:38px;height:38px;border-radius:11px;background:var(--orange-soft);color:var(--orange-2);display:grid;place-items:center">' + (isH ? I.house : I.job) + '</span>' +
-        '<div><b style="font-size:14.5px;display:block">' + esc(it.title) + '</b><span class="muted" style="font-size:12.5px">' + esc(it.provider || it.company) + '</span></div></div></div>' +
+        '<div><b style="font-size:14.5px;display:block">' + esc(it.title) + '</b><span class="muted" style="font-size:12.5px">' + esc(it.provider || it.company) + ' <span class="demo-tag">جهة تجريبية</span></span></div></div></div>' +
+        '<div class="notice demo-note" style="margin-bottom:14px">' + I.info + '<span>ده نموذج تجريبي: الطلب بيتسجل على موبايلك بس، ومحدش بيستلمه.</span></div>' +
         '<form id="apply-form" novalidate>' +
-        '<div class="field"><label>الاسم</label><input name="name" value="' + esc(p.name || '') + '" required></div>' +
-        '<div class="field"><label>رقم الموبايل</label><input name="phone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" required><span class="hint">هنتواصل معاك على الرقم ده.</span></div>' +
+        '<div class="field"><label>اسم للعرض بس</label><input name="name" value="' + esc(p.name || '') + '" placeholder="أي اسم، مش هيتبعت لحد" required><span class="hint">الاسم ده بيتسجل على موبايلك بس.</span></div>' +
         extra +
         '<button class="btn btn-primary btn-block" type="submit">' + (isH ? 'ابعت طلب السكن' : 'ابعت التقديم') + '</button>' +
-        '<p class="muted center" style="font-size:12px;margin:12px 0 0">بياناتك بتوصل لفريق NAV بس.</p>' +
+        '<p class="muted center" style="font-size:12px;margin:12px 0 0">مفيش بيانات بتتبعت لأي جهة في النسخة دي.</p>' +
         '</form></div>',
       after: function () {
         var f = document.getElementById('apply-form');
@@ -111,14 +111,12 @@
           e.preventDefault();
           var fd = new FormData(f);
           var name = (fd.get('name') || '').toString().trim();
-          var phone = (fd.get('phone') || '').toString().trim();
-          if (!name) { N.toast('اكتب اسمك'); return; }
-          if (!/^01[0-9]{9}$/.test(phone.replace(/\s/g, ''))) { N.toast('رقم الموبايل مش مظبوط'); return; }
+          if (!name) { N.toast('اكتب اسم للعرض'); return; }
           var S = N.S();
           var req = {
             id: N.uid(), kind: kind, refId: it.id, title: it.title,
             provider: it.provider || it.company, at: Date.now(), status: 'قيد المراجعة',
-            phone: phone, note: (fd.get('note') || '').toString()
+            note: (fd.get('note') || '').toString()
           };
           S.requests.unshift(req);
           N.save();
@@ -133,20 +131,20 @@
     var r = N.S().requests.filter(function (x) { return x.id === id; })[0];
     if (!r) return { html: '<div class="empty">' + I.info + '<p>الطلب مش موجود</p></div>' };
     return {
-      topbar: { back: true, title: 'تم الإرسال' },
+      topbar: { back: true, title: 'اتسجل محليًا' },
       html: '<div class="wrap center" style="padding-top:34px">' +
         '<div style="width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin:0 auto 18px">' + I.check + '</div>' +
-        '<h2 style="margin:0 0 8px;font-size:22px">طلبك وصل</h2>' +
+        '<h2 style="margin:0 0 8px;font-size:22px">الطلب اتسجل على موبايلك</h2>' +
         '<p class="muted" style="margin:0 0 22px">' + (r.kind === 'housing' ? 'طلب سكن' : 'تقديم على وظيفة') + ' · ' + esc(r.title) + '</p>' +
         '<div class="card pad" style="text-align:right">' +
         '<div class="dl" style="margin:0">' + row('رقم الطلب', r.id) + row('الحالة', r.status) + row('الجهة', r.provider) + '</div>' +
         '</div>' +
         '<div class="card pad" style="text-align:right;margin-top:12px">' +
-        '<b style="font-size:14px">اللي جاي</b>' +
+        '<b style="font-size:14px">اللي بيحصل دلوقتي</b>' +
         '<div class="steps" style="margin-top:6px">' +
-        '<div class="step"><span class="tick" style="color:var(--ink-2)">1</span><span class="s-txt" style="text-decoration:none;color:var(--ink)">مراجعة الطلب من فريق NAV</span></div>' +
-        '<div class="step"><span class="tick" style="color:var(--ink-2)">2</span><span class="s-txt" style="text-decoration:none;color:var(--ink)">مكالمة أو رسالة في خلال 48 ساعة</span></div>' +
-        '<div class="step"><span class="tick" style="color:var(--ink-2)">3</span><span class="s-txt" style="text-decoration:none;color:var(--ink)">زيارة أو مقابلة حسب النوع</span></div>' +
+        '<div class="step"><span class="tick" style="color:var(--ink-2)">1</span><span class="s-txt" style="text-decoration:none;color:var(--ink)">الطلب محفوظ في التطبيق على موبايلك</span></div>' +
+        '<div class="step"><span class="tick" style="color:var(--ink-2)">2</span><span class="s-txt" style="text-decoration:none;color:var(--ink)">محدش بيستلم الطلبات في النسخة التجريبية</span></div>' +
+        '<div class="step"><span class="tick" style="color:var(--ink-2)">3</span><span class="s-txt" style="text-decoration:none;color:var(--ink)">لما NAV يشتغل بجد، الخطوات دي هتتغير</span></div>' +
         '</div></div>' +
         '<a class="btn btn-primary btn-block" style="margin-top:18px" href="#/me">تابع طلباتك</a>' +
         '<a class="btn btn-ghost btn-block" style="margin-top:10px" href="#/home">رجوع للرئيسية</a>' +
@@ -162,7 +160,7 @@
       html: '<div class="wrap">' +
         '<a class="promo" href="#/support/chat">' +
         '<span class="pr-tile">' + I.chat + '</span>' +
-        '<span class="pr-txt"><b>اتكلم مع حد من الفريق</b><span>مرشد اجتماعي بيرد عليك في خلال 24 ساعة</span></span></a>' +
+        '<span class="pr-txt"><b>اتكلم مع حد من الفريق</b><span>شات تجريبي — مفيش رد حقيقي</span></span></a>' +
         '<div class="sec-head"><h2>محتاج مساعدة في إيه؟</h2></div>' +
         '<div class="rows">' + D.helpTypes.map(function (h) {
           return '<a class="prow" href="#/support/chat?topic=' + h.id + '"><span class="p-ico">' + (HICON[h.id] || I.support) + '</span>' +
@@ -188,7 +186,7 @@
     if (S.chat.length) return;
     S.chat.push({
       from: 'team', at: Date.now() - 1000 * 60 * 60 * 20,
-      text: 'أهلاً بيك في NAV. أنا فريق الدعم. اكتب لنا اللي محتاجه في أي وقت، وهنرد عليك في خلال 24 ساعة. الكلام هنا بينك وبين الفريق بس.'
+      text: 'ده شات تجريبي في NAV. اكتب اللي محتاجه، والرسائل بتتسجل على موبايلك بس — مفيش حد بيقراها.'
     });
     N.save();
   }
@@ -201,8 +199,9 @@
     var topic = D.helpTypes.filter(function (h) { return h.id === topicId; })[0];
     var draft = topic ? ('محتاج مساعدة في: ' + topic.label) : '';
     return {
-      topbar: { back: true, title: 'فريق NAV' },
-      html: '<div class="chat" id="chat-scroll">' + S.chat.map(function (m) {
+      topbar: { back: true, title: 'شات تجريبي' },
+      html: '<div class="notice demo-note" style="margin:0 0 10px">' + I.info + '<span>ده شات تجريبي: الرسائل بتتسجل على موبايلك بس، ومفيش حد بيقراها.</span></div>' +
+        '<div class="chat" id="chat-scroll">' + S.chat.map(function (m) {
         return '<div class="msg ' + (m.from === 'me' ? 'me' : 'them') + '">' + esc(m.text) + '<span class="t">' + N.fmtTime(m.at) + '</span></div>';
       }).join('') + '</div>' +
         '<div style="height:90px"></div>' +
@@ -234,10 +233,10 @@
     if (!txt) return;
     var S = N.S();
     S.chat.push({ from: 'me', text: txt, at: Date.now() });
-    S.chat.push({ from: 'team', at: Date.now() + 1, text: 'وصلتنا رسالتك — مرشد من الفريق هيرد عليك هنا في خلال 24 ساعة. لو الحالة طارئة استخدم أرقام المساعدة الفورية في قسم الدعم.' });
+    S.chat.push({ from: 'team', at: Date.now() + 1, text: 'رد تجريبي: رسالتك اتسجلت على موبايلك بس، ومحدش من الفريق بيقراها. لو محتاج مساعدة فورية، استخدم أرقام الطوارئ في قسم حقوقي.' });
     N.save();
     N.render();
-    N.toast('رسالتك وصلت للفريق');
+    N.toast('اتسجلت على موبايلك (تجريبي)');
   }
 
   /* ---------------- topic article ---------------- */
@@ -251,7 +250,7 @@
         '<h2>' + esc(t.title) + '</h2>' +
         '<p class="lead muted" style="font-size:14px">' + esc(t.sub) + '</p>' +
         t.body.map(function (b) { return '<h3>' + esc(b.h) + '</h3><p>' + esc(b.p) + '</p>'; }).join('') +
-        '<div class="notice" style="margin-top:18px">' + I.chat + '<span>محتاج تتكلم مع حد عن الموضوع ده؟ <a href="#/support/chat" style="text-decoration:underline">كلّم فريق NAV</a>.</span></div>' +
+        '<div class="notice" style="margin-top:18px">' + I.chat + '<span>محتاج تتكلم مع حد عن الموضوع ده؟ <a href="#/support/chat" style="text-decoration:underline">افتح الشات التجريبي</a>.</span></div>' +
         '</div>'
     };
   });
@@ -273,8 +272,8 @@
         '</div>' +
         '<a class="promo" style="margin-top:18px" href="#/support/chat">' +
         '<span class="pr-tile">' + I.support + '</span>' +
-        '<span class="pr-txt"><b>مستشارك القانوني بين يديك</b><span>احكيلنا مشكلتك وفريق NAV بيراجعها معاك</span></span></a>' +
-        '<div class="notice" style="margin-top:16px">' + I.info + '<span>المعلومات دي إرشادية ومش بديل عن استشارة قانونية. الإجراءات والرسوم بتتغير — فريق NAV بيراجعها معاك قبل أي خطوة.</span></div>' +
+        '<span class="pr-txt"><b>مستشارك القانوني بين يديك</b><span>شات تجريبي — مش استشارة قانونية</span></span></a>' +
+        '<div class="notice" style="margin-top:16px">' + I.info + '<span>المعلومات دي إرشادية ومش بديل عن استشارة قانونية. الإجراءات والرسوم بتتغير — راجعها مع محامي أو الجهة المختصة قبل أي خطوة.</span></div>' +
         '</div>'
     };
   });
@@ -299,7 +298,7 @@
         '<h2>' + esc(t.title) + '</h2>' +
         '<p class="lead muted" style="font-size:14px">' + esc(t.sub) + '</p>' +
         t.body.map(function (b) { return '<h3>' + esc(b.h) + '</h3><p>' + esc(b.p) + '</p>'; }).join('') +
-        '<div class="notice" style="margin-top:18px">' + I.chat + '<span>محتاج تتكلم مع حد عن الموضوع ده؟ <a href="#/support/chat" style="text-decoration:underline">كلّم فريق NAV</a>.</span></div>' +
+        '<div class="notice" style="margin-top:18px">' + I.chat + '<span>محتاج تتكلم مع حد عن الموضوع ده؟ <a href="#/support/chat" style="text-decoration:underline">افتح الشات التجريبي</a>.</span></div>' +
         '</div>'
     };
   });
@@ -321,7 +320,7 @@
   N.route('/rights/numbers', function () {
     return {
       topbar: { back: true, title: 'أرقام مهمة' },
-      html: '<div class="wrap"><div class="rows">' + D.emergency.map(function (m) {
+      html: '<div class="wrap"><div class="notice" style="margin-bottom:12px">' + I.info + '<span>الأرقام دي من مواقع حكومية رسمية (الداخلية، الصحة، المجلس القومي للطفولة والأمومة). لو رقم مش بيرد، دوّر على الرقم المحدّث على موقع الجهة.</span></div><div class="rows">' + D.emergency.map(function (m) {
         return '<a class="prow" href="tel:' + m.number + '"><span class="p-ico orange">' + I.phone + '</span>' +
           '<span class="p-txt"><b>' + esc(m.label) + ' — ' + esc(m.number) + '</b><span>' + esc(m.note) + '</span></span><span class="p-end">' + I.chev + '</span></a>';
       }).join('') + '</div></div>'
@@ -358,7 +357,7 @@
         '<button data-act="install">ثبّت</button></div>' +
         '<div class="rows" style="margin-top:14px">' +
         '<a class="prow" href="#/rights"><span class="p-ico">' + I.shield + '</span><span class="p-txt"><b>حقوقي</b><span>حقوقك القانونية وأوراقك الرسمية</span></span><span class="p-end">' + I.chev + '</span></a>' +
-        '<a class="prow" href="#/support/chat"><span class="p-ico">' + I.chat + '</span><span class="p-txt"><b>كلّم فريق NAV</b><span>دعم ومتابعة</span></span><span class="p-end">' + I.chev + '</span></a>' +
+        '<a class="prow" href="#/support/chat"><span class="p-ico">' + I.chat + '</span><span class="p-txt"><b>الشات التجريبي</b><span>الرسائل بتتسجل على موبايلك بس</span></span><span class="p-end">' + I.chev + '</span></a>' +
         '<button class="prow" data-act="share" style="width:100%;text-align:right"><span class="p-ico">' + I.share + '</span><span class="p-txt"><b>شارك التطبيق</b><span>ابعت اللينك لصاحبك</span></span><span class="p-end">' + I.chev + '</span></button>' +
         '<button class="prow" data-act="clear" style="width:100%;text-align:right"><span class="p-ico">' + I.shield + '</span><span class="p-txt"><b>مسح بياناتي من الجهاز</b><span>حسابك وطلباتك ومحفوظاتك</span></span><span class="p-end">' + I.chev + '</span></button>' +
         '</div>' +

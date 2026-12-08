@@ -19,6 +19,11 @@
   })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
+  /* demo safety: one-time clear of requests and chat saved by the pre-patch build */
+  if (S.flags.demoReset !== 2) {
+    S.requests = []; S.chat = []; S.flags.demoReset = 2; save();
+  }
+
   /* ---------------- helpers ---------------- */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -174,6 +179,37 @@
     if (out.after) out.after();
   }
 
+
+  /* ---------------- zoom through the logo door ---------------- */
+  function zoomThroughDoor(dest) {
+    var d = document.querySelector('.sp-door');
+    var sp = document.querySelector('.splash');
+    if (!d || !sp) { location.replace(dest); return; }
+    var r = d.getBoundingClientRect();
+    var ov = document.createElement('div');
+    ov.className = 'door-overlay';
+    ov.style.left = r.left + 'px';
+    ov.style.top = r.top + 'px';
+    ov.style.width = r.width + 'px';
+    ov.style.height = r.height + 'px';
+    document.body.appendChild(ov);
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var scale = Math.max(vw / r.width, vh / r.height) * 1.3;
+    var tx = vw / 2 - (r.left + r.width / 2);
+    var ty = vh / 2 - (r.top + r.height / 2);
+    sp.classList.add('zooming');
+    ov.animate([
+      { transform: 'translate(0px,0px) scale(1)' },
+      { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')' }
+    ], { duration: 780, easing: 'cubic-bezier(.55,.02,.35,1)', fill: 'forwards' });
+    setTimeout(function () { location.replace(dest); }, 540);
+    setTimeout(function () {
+      var out = ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
+      var kill = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+      if (out.finished) out.finished.then(kill, kill); else setTimeout(kill, 340);
+    }, 720);
+  }
+
   /* ---------------- actions ---------------- */
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]');
@@ -204,7 +240,10 @@
     }
     if (act === 'sp-go') {
       S.flags.splashSeen = true; save();
-      location.replace(S.profile ? '#/home' : '#/welcome');
+      var dest = S.profile ? '#/home' : '#/welcome';
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) { location.replace(dest); return; }
+      zoomThroughDoor(dest);
       return;
     }
     if (act === 'install') { doInstall(); return; }

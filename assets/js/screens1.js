@@ -68,6 +68,28 @@
       '</svg>';
   }
 
+  function spScene() {
+    return '<svg viewBox="0 0 320 190" aria-hidden="true">' +
+      '<g class="scene-zoom">' +
+      '<defs><linearGradient id="ridgeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset=".75" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="M0 152 L58 118 L100 140 L146 104 L192 134 L242 110 L320 150 L320 190 L0 190 Z" fill="url(#ridgeG)"/>' +
+      '<path d="M164 46 L238 176 L90 176 Z" fill="rgba(244,241,255,.16)"/>' +
+      '<path d="M164 46 L190 96 L176 91 L164 104 L152 91 L138 96 Z" fill="#F4F1FF" opacity=".9"/>' +
+      '<path class="sp-star" d="M164 16 l4.8 10.8 10.8 4.8 -10.8 4.8 -4.8 10.8 -4.8 -10.8 -10.8 -4.8 10.8 -4.8z" fill="#FF6A2B"/>' +
+      '<path class="sp-trail" d="M102 182 C 128 152, 146 120, 164 88" stroke="#FF6A2B" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="2 8" fill="none" opacity=".9"/>' +
+      '<g transform="translate(102,182) scale(1.45)"><g class="walker">' +
+        '<g class="w-body">' +
+          '<circle cx="0" cy="-33" r="4.2" fill="#fff"/>' +
+          '<path d="M0 -27 L0 -12" stroke="#fff" stroke-width="5" stroke-linecap="round"/>' +
+          '<rect x="1.6" y="-25" width="4.2" height="7" rx="2" fill="#FF6A2B"/>' +
+          '<g transform="translate(0,-24)"><g class="w-arm-a"><path d="M0 0 L0 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>' +
+          '<g transform="translate(0,-24)"><g class="w-arm-b"><path d="M0 0 L0 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>' +
+          '<g transform="translate(0,-12)"><g class="w-leg-a"><path d="M0 0 L0 12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g></g>' +
+          '<g transform="translate(0,-12)"><g class="w-leg-b"><path d="M0 0 L0 12" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></g></g>' +
+        '</g>' +
+      '</g></g></svg>';
+  }
+
   N.route('/splash', function () {
     return {
       raw: '<div class="splash">' +
@@ -76,8 +98,12 @@
         '<path d="M0 46 C 70 8, 138 6, 204 34 C 268 60, 330 66, 390 34 L390 220 L0 220 Z" fill="#FF6A2B"/>' +
         '<path d="M0 104 C 74 66, 142 62, 208 90 C 272 116, 332 118, 390 88 L390 220 L0 220 Z" fill="#F4F1FF"/>' +
         '</svg>' +
-        '<div class="sp-mid"><span class="sp-logo">' + N.mark(232) + '</span>' +
-        '<p class="sp-tag">بداية طريقك</p></div>' +
+        '<div class="sp-mid">' +
+        '<span class="sp-logo">' + N.mark(150) + '<i class="sp-door" aria-hidden="true"></i></span>' +
+        '<div class="sp-scene">' + spScene() + '</div>' +
+        '<p class="sp-slogan">خطوتك من الدار <em>للاستقرار</em></p>' +
+        '<span class="sp-load" aria-label="بنجهّز طريقك"><i></i><i></i><i></i></span>' +
+        '</div>' +
         '<div class="sp-foot"><button class="sp-btn" data-act="sp-go">يلا نبدأ</button></div>' +
         '</div>'
     };
@@ -138,12 +164,12 @@
     var steps = [
       { t: 'شوف خيارات السكن', d: doneHousing, to: '/housing' },
       { t: 'قدّم على فرصة شغل', d: doneJob, to: '/jobs' },
-      { t: 'كلّم فريق الدعم', d: doneSupport, to: '/support/chat' }
+      { t: 'افتح الشات التجريبي', d: doneSupport, to: '/support/chat' }
     ];
     var n = steps.filter(function (s) { return s.d; }).length;
     var pct = Math.round((n / steps.length) * 100);
     if (n === steps.length) {
-      return '<div class="banner"><div class="bn-top"><div><b>خلصت أول 3 خطوات</b><span class="sub">باقي إنك تتابع طلباتك، وفريق الدعم موجود لو احتجت.</span></div>' +
+      return '<div class="banner"><div class="bn-top"><div><b>خلصت أول 3 خطوات</b><span class="sub">باقي إنك تتابع طلباتك، والشات التجريبي موجود لو احتجت.</span></div>' +
         '<span class="bn-badge">3/3</span></div><div class="bn-bar"><i style="width:100%"></i></div></div>';
     }
     return '<div class="banner">' +
@@ -209,7 +235,7 @@
         '<div class="list">' + miniItem(pick, 'housing') + miniItem(pickJ, 'jobs') + '</div>' +
         '<a class="promo" style="margin-top:20px" href="#/support/chat">' +
         '<span class="pr-tile">' + I.chat + '</span>' +
-        '<span class="pr-txt"><b>محتاج حد يسمعك؟</b><span>اتكلم مع فريق NAV — رد في خلال 24 ساعة</span></span>' +
+        '<span class="pr-txt"><b>محتاج حد يسمعك؟</b><span>شات تجريبي — مفيش حد حقيقي بيرد في النسخة دي</span></span>' +
         '</a>' +
         '<p class="muted center" style="font-size:11.5px;margin:22px 0 0">نسخة أولى — المحتوى تجريبي للعرض</p>' +
         '</div>'
@@ -261,7 +287,7 @@
       '<div class="body"><div class="row-top">' +
       '<span class="ico">' + I.house + '</span>' +
       '<div class="t"><h3>' + esc(h.title) + '</h3>' +
-      '<div class="meta"><span>' + esc(h.area) + '، ' + esc(h.city) + '</span><span>' + esc(h.duration) + '</span></div></div>' +
+      '<div class="meta"><span class="demo-tag">جهة تجريبية</span><span>' + esc(h.area) + '، ' + esc(h.city) + '</span><span>' + esc(h.duration) + '</span></div></div>' +
       '</div>' +
       '<div class="row"><span class="price">' + num(h.price) + ' <small>ج.م / ' + h.period + '</small></span>' +
       '<span class="tag ' + (h.availability === 'متاح الآن' ? 'ok' : 'warn') + '">' + esc(h.availability) + '</span>' +
@@ -280,7 +306,7 @@
       html: '<div class="sheet flat">' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="tag ok">' + esc(h.type) + '</span><span class="tag">' + esc(h.availability) + '</span></div>' +
         '<h2 style="font-size:22px;margin:12px 0 4px;letter-spacing:-.01em">' + esc(h.title) + '</h2>' +
-        '<p class="muted" style="margin:0;font-size:13.5px">' + esc(h.provider) + ' · ' + esc(h.area) + '، ' + esc(h.city) + '</p>' +
+        '<p class="muted" style="margin:0;font-size:13.5px">' + esc(h.provider) + ' · ' + esc(h.area) + '، ' + esc(h.city) + ' <span class="demo-tag">جهة تجريبية</span></p>' +
         '<div class="dl">' +
         row('السعر', num(h.price) + ' ج.م / ' + h.period) +
         row('المدة', h.duration) +
