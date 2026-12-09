@@ -68,75 +68,10 @@
       '</svg>';
   }
 
-  function startWalk() {
-    var road = document.querySelector('#sp-road');
-    var walker = document.querySelector('.sp-walker');
-    var scene = document.querySelector('.sp-scene svg');
-    if (!road || !walker) return;
-    var L = road.getTotalLength();
-    var DEPTH = [[200,.58],[288,.70],[400,.86],[520,.95],[600,1],[700,1],[800,.98],[900,.96],[1000,.90],[1090,.80],[1122,.74]];
-    function depth(x) {
-      if (x <= DEPTH[0][0]) return DEPTH[0][1];
-      for (var i = 1; i < DEPTH.length; i++) {
-        if (x <= DEPTH[i][0]) {
-          var a = DEPTH[i - 1], b = DEPTH[i];
-          return a[1] + (b[1] - a[1]) * ((x - a[0]) / (b[0] - a[0]));
-        }
-      }
-      return DEPTH[DEPTH.length - 1][1];
-    }
-    function place(p) {
-      var pt = road.getPointAtLength(Math.max(0, Math.min(1, p)) * L);
-      var s = 5.6 * depth(pt.x);
-      walker.setAttribute('transform', 'translate(' + pt.x.toFixed(2) + ' ' + pt.y.toFixed(2) + ') scale(' + s.toFixed(3) + ')');
-    }
-    var arrived = false;
-    function arrive(on) {
-      if (on === arrived) return;
-      arrived = on;
-      if (scene) scene.classList[on ? 'add' : 'remove']('sp-arrived');
-    }
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      place(0.58); walker.style.opacity = '1'; return;
-    }
-    var WALK = 11000, CYCLE = 13200, t0 = performance.now();
-    function frame(now) {
-      if (!document.body.contains(walker)) return;
-      var t = (now - t0) % CYCLE;
-      if (t < WALK) {
-        var p = t / WALK;
-        place(p);
-        walker.style.opacity = p > 0.955 ? (1 - (p - 0.955) / 0.045).toFixed(3) : '1';
-        if (p < 0.9) arrive(false);
-      } else {
-        place(1);
-        walker.style.opacity = Math.max(0, 1 - (t - WALK) / 520).toFixed(3);
-        arrive(true);
-      }
-      requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  }
-
-  /* the walker follows the white road that is drawn inside the NAV logo,
-     from the open door on the left to the orange star at the top right */
+  /* the logo alone: the splash shows the wordmark exactly as drawn */
   function spScene() {
     return '<svg viewBox="0 0 1200 385" aria-hidden="true">' +
-      '<defs>' +
-        '<radialGradient id="sp-starGlow">' +
-          '<stop offset="0" stop-color="#FFE2C8" stop-opacity=".95"/>' +
-          '<stop offset=".5" stop-color="#FF9A44" stop-opacity=".55"/>' +
-          '<stop offset="1" stop-color="#FF6A2B" stop-opacity="0"/>' +
-        '</radialGradient>' +
-        '<clipPath id="sp-doorClip"><rect x="105" y="94" width="130" height="292"/></clipPath>' +
-      '</defs>' +
       '<image href="assets/icons/logo.png" x="0" y="0" width="1200" height="385"/>' +
-      '<circle class="sp-star-glow" cx="1150" cy="50" r="46" fill="url(#sp-starGlow)"/>' +
-      '<path id="sp-road" d="M200 352 C205.0 351.7 219.7 352.3 230 350 C240.3 347.7 252.3 343.0 262 338 C271.7 333.0 276.7 325.2 288 320 C299.3 314.8 315.5 310.8 330 307 C344.5 303.2 360.8 301.3 375 297 C389.2 292.7 401.7 287.5 415 281 C428.3 274.5 441.7 267.3 455 258 C468.3 248.7 482.5 235.0 495 225 C507.5 215.0 519.2 205.2 530 198 C540.8 190.8 550.8 185.3 560 182 C569.2 178.7 576.3 177.5 585 178 C593.7 178.5 602.8 180.8 612 185 C621.2 189.2 630.7 195.7 640 203 C649.3 210.3 658.0 219.8 668 229 C678.0 238.2 689.7 250.3 700 258 C710.3 265.7 720.0 269.7 730 275 C740.0 280.3 750.7 285.2 760 290 C769.3 294.8 777.3 303.7 786 304 C794.7 304.3 804.7 295.3 812 292 C819.3 288.7 823.3 284.5 830 284 C836.7 283.5 844.3 287.7 852 289 C859.7 290.3 867.7 292.3 876 292 C884.3 291.7 893.3 290.3 902 287 C910.7 283.7 918.7 278.8 928 272 C937.3 265.2 948.0 256.0 958 246 C968.0 236.0 978.0 224.0 988 212 C998.0 200.0 1008.3 186.0 1018 174 C1027.7 162.0 1037.7 149.7 1046 140 C1054.3 130.3 1061.0 122.8 1068 116 C1075.0 109.2 1081.7 104.0 1088 99 C1094.3 94.0 1100.3 90.2 1106 86 C1111.7 81.8 1119.3 76.0 1122 74" fill="none" stroke="none"/>' +
-      '<g class="sp-walker" opacity="0"><g class="w-shadow"><ellipse cx="0" cy="1.5" rx="12" ry="3.4" fill="#0E1B36" opacity=".2"/></g><g class="w-ink"><circle cx="0" cy="-40.5" r="5.5" fill="#F4F1FF"/><path d="M0 -30 L0 -15" stroke="#F4F1FF" stroke-width="8.6" stroke-linecap="round"/><g transform="translate(-3.9,-28.5)"><g class="w-arm-a"><path d="M0 0 L0 11" stroke="#F4F1FF" stroke-width="5.6" stroke-linecap="round"/></g></g><g transform="translate(3.9,-28.5)"><g class="w-arm-b"><path d="M0 0 L0 11" stroke="#F4F1FF" stroke-width="5.6" stroke-linecap="round"/></g></g><g transform="translate(-2.4,-15)"><g class="w-leg-a"><path d="M0 0 L0 15" stroke="#F4F1FF" stroke-width="6.6" stroke-linecap="round"/></g></g><g transform="translate(2.4,-15)"><g class="w-leg-b"><path d="M0 0 L0 15" stroke="#F4F1FF" stroke-width="6.6" stroke-linecap="round"/></g></g></g><g class="w-body"><circle cx="0" cy="-40.5" r="4.9" fill="#FA8830"/><path d="M0 -30 L0 -15" stroke="#FA8830" stroke-width="7.4" stroke-linecap="round"/><g transform="translate(-3.9,-28.5)"><g class="w-arm-a"><path d="M0 0 L0 11" stroke="#FA8830" stroke-width="4.4" stroke-linecap="round"/></g></g><g transform="translate(3.9,-28.5)"><g class="w-arm-b"><path d="M0 0 L0 11" stroke="#FA8830" stroke-width="4.4" stroke-linecap="round"/></g></g><g transform="translate(-2.4,-15)"><g class="w-leg-a"><path d="M0 0 L0 15" stroke="#FA8830" stroke-width="5.4" stroke-linecap="round"/></g></g><g transform="translate(2.4,-15)"><g class="w-leg-b"><path d="M0 0 L0 15" stroke="#FA8830" stroke-width="5.4" stroke-linecap="round"/></g></g></g></g>' +
-      '<g clip-path="url(#sp-doorClip)" aria-hidden="true">' +
-        '<image href="assets/icons/logo.png" x="0" y="0" width="1200" height="385"/>' +
-      '</g>' +
       '</svg>';
   }
 
@@ -151,7 +86,6 @@
         '</div>' +
         '<div class="sp-foot"><button class="sp-btn" data-act="sp-go">يلا نبدأ</button></div>' +
         '</div>',
-      after: function () { startWalk(); }
     };
   });
 

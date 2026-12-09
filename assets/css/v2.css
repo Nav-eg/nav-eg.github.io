@@ -335,24 +335,6 @@ body{padding-top:28px}
 .sp-scene svg{display:block;width:100%;height:auto}
 .scene-zoom{transform-box:fill-box;transform-origin:50% 100%;animation:approach 9s ease-in-out infinite alternate}
 @keyframes approach{from{transform:scale(1)}to{transform:scale(1.08)}}
-/* walker position is driven by JS along the route */
-@keyframes climb{
-  0%{transform:translate(0,0) scale(1);opacity:0}
-  6%{opacity:1}
-  86%{opacity:1}
-  100%{transform:translate(43px,-69px) scale(.94);opacity:0}
-}
-.w-body{animation:bob .28s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-.w-leg-a,.w-leg-b,.w-arm-a,.w-arm-b{transform-box:fill-box;transform-origin:50% 0%}
-.w-leg-a{animation:legA .56s ease-in-out infinite}
-.w-leg-b{animation:legB .56s ease-in-out infinite}
-.w-arm-a{animation:armA .56s ease-in-out infinite}
-.w-arm-b{animation:armB .56s ease-in-out infinite}
-@keyframes legA{0%,100%{transform:rotate(17deg)}50%{transform:rotate(-17deg)}}
-@keyframes legB{0%,100%{transform:rotate(-17deg)}50%{transform:rotate(17deg)}}
-@keyframes armA{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
-@keyframes armB{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
 .sp-trail{animation:trail 1.4s linear infinite}
 @keyframes trail{to{stroke-dashoffset:-20}}
 .sp-star{transform-box:fill-box;transform-origin:50% 50%;animation:twinkle 2.6s ease-in-out infinite}
@@ -379,7 +361,6 @@ body{padding-top:28px}
 .sp-stage{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;will-change:transform}
 .sp-scene{width:100%;max-width:340px;margin:0 auto;position:relative}
 .sp-scene svg{display:block;width:100%;height:auto}
-.sp-walker{opacity:0}
 .door-flash{position:fixed;inset:0;z-index:10001;background:#FA8830;pointer-events:none}
 .splash.zooming .sp-foot,.splash.zooming .sp-wave,.splash.zooming .sp-glow{opacity:0;transition:opacity .3s ease}
 @media (min-width:900px){
@@ -390,15 +371,8 @@ body{padding-top:28px}
 /* ---------- splash v4: the logo is the scene, walker on the logo's own road ---------- */
 .sp-scene{width:100%;max-width:420px;margin:0 auto;position:relative}
 .sp-scene svg{display:block;width:100%;height:auto;overflow:visible}
-.sp-walker{opacity:0;filter:drop-shadow(0 3px 5px rgba(8,12,40,.35))}
-.sp-star-glow{opacity:0;transform-box:fill-box;transform-origin:50% 50%;transition:opacity .3s ease}
-.sp-arrived .sp-star-glow{opacity:1;animation:starGlow 1.05s ease-in-out infinite}
-@keyframes starGlow{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.12)}}
 @media (min-width:900px){
   .sp-scene{max-width:620px}
-}
-@media (prefers-reduced-motion: reduce){
-  .sp-arrived .sp-star-glow{animation:none;opacity:.9}
 }
 
 /* splash v4 layout: logo fills the width, bleeds past the splash padding */
