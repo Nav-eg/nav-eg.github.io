@@ -180,34 +180,40 @@
   }
 
 
-  /* ---------------- zoom through the logo door ---------------- */
+  /* ---------------- camera push through the logo door ---------------- */
   function zoomThroughDoor(dest) {
-    var d = document.querySelector('.sp-door');
-    var sp = document.querySelector('.splash');
-    if (!d || !sp) { location.replace(dest); return; }
-    var r = d.getBoundingClientRect();
-    var ov = document.createElement('div');
-    ov.className = 'door-overlay';
-    ov.style.left = r.left + 'px';
-    ov.style.top = r.top + 'px';
-    ov.style.width = r.width + 'px';
-    ov.style.height = r.height + 'px';
-    document.body.appendChild(ov);
+    var stage = document.querySelector('.sp-stage');
+    var svg = document.querySelector('.sp-scene svg');
+    if (!stage || !svg) { location.replace(dest); return; }
+    var sr = svg.getBoundingClientRect();
+    var kx = sr.width / 1200, ky = sr.height / 385;
+    var doorCx = sr.left + 172 * kx;
+    var doorCy = sr.top + 241 * ky;
+    var doorW = 116 * kx, doorH = 240 * ky;
     var vw = window.innerWidth, vh = window.innerHeight;
-    var scale = Math.max(vw / r.width, vh / r.height) * 1.3;
-    var tx = vw / 2 - (r.left + r.width / 2);
-    var ty = vh / 2 - (r.top + r.height / 2);
-    sp.classList.add('zooming');
-    ov.animate([
-      { transform: 'translate(0px,0px) scale(1)' },
-      { transform: 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')' }
-    ], { duration: 780, easing: 'cubic-bezier(.55,.02,.35,1)', fill: 'forwards' });
-    setTimeout(function () { location.replace(dest); }, 540);
-    setTimeout(function () {
-      var out = ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
-      var kill = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
-      if (out.finished) out.finished.then(kill, kill); else setTimeout(kill, 340);
-    }, 720);
+    var scale = Math.max(vw / doorW, vh / doorH) * 1.35;
+    var st = stage.getBoundingClientRect();
+    stage.style.transformOrigin =
+      (((doorCx - st.left) / st.width) * 100).toFixed(2) + '% ' +
+      (((doorCy - st.top) / st.height) * 100).toFixed(2) + '%';
+    var dx = vw / 2 - doorCx, dy = vh / 2 - doorCy;
+    var sp = document.querySelector('.splash');
+    if (sp) sp.classList.add('zooming');
+    stage.animate([
+      { transform: 'translate(0px,0px) scale(1)', offset: 0 },
+      { transform: 'translate(' + (dx * 0.06).toFixed(1) + 'px,' + (dy * 0.06).toFixed(1) + 'px) scale(1.5)', offset: 0.18 },
+      { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + scale.toFixed(2) + ')', offset: 1 }
+    ], { duration: 950, easing: 'cubic-bezier(.5,0,.85,.4)', fill: 'forwards' });
+    setTimeout(function () { location.replace(dest); doorFlash(); }, 880);
+  }
+
+  function doorFlash() {
+    var o = document.createElement('div');
+    o.className = 'door-flash';
+    document.body.appendChild(o);
+    var a = o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
+    var kill = function () { if (o.parentNode) o.parentNode.removeChild(o); };
+    if (a.finished) a.finished.then(kill, kill); else setTimeout(kill, 340);
   }
 
   /* ---------------- actions ---------------- */
