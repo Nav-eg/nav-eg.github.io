@@ -68,10 +68,32 @@
       '</svg>';
   }
 
-  /* the logo alone: the splash shows the wordmark exactly as drawn */
+  /* intro: door, light burst, wordmark out of the door, slogan - logo lifted frame by frame from his reference video */
   function spScene() {
-    return '<svg viewBox="0 0 1200 385" aria-hidden="true">' +
-      '<image href="assets/icons/logo.png" x="0" y="0" width="1200" height="385"/>' +
+    return '<svg viewBox="0 0 1388 416" aria-hidden="true" class="sp-intro">' +
+      '<defs>' +
+        '<radialGradient id="sp-burstGrad">' +
+          '<stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>' +
+          '<stop offset=".16" stop-color="#FFFFFF" stop-opacity=".92"/>' +
+          '<stop offset=".42" stop-color="#FFFFFF" stop-opacity=".58"/>' +
+          '<stop offset=".72" stop-color="#FFE7CE" stop-opacity=".20"/>' +
+          '<stop offset="1" stop-color="#FFB27A" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<filter id="sp-soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2.6"/></filter>' +
+        '<filter id="sp-haloF" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="64"/></filter>' +
+        '<clipPath id="sp-reveal"><rect class="sp-reveal-rect" x="0" y="104" width="1388" height="312"/></clipPath>' +
+      '</defs>' +
+      '<g class="sp-scale">' +
+        '<g class="sp-rays" filter="url(#sp-soft)"><path d="M251 259 L1000 241" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" opacity="0.62"/><path d="M247 270 L888 393" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.57"/><path d="M246 278 L802 486" stroke="#FFFFFF" stroke-width="7.7" stroke-linecap="round" opacity="0.41"/><path d="M256 298 L1037 821" stroke="#FFFFFF" stroke-width="6.3" stroke-linecap="round" opacity="0.55"/><path d="M229 298 L784 1004" stroke="#FFFFFF" stroke-width="4.7" stroke-linecap="round" opacity="0.42"/><path d="M231 308 L699 1028" stroke="#FFFFFF" stroke-width="4.0" stroke-linecap="round" opacity="0.64"/><path d="M217 317 L411 958" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round" opacity="0.38"/><path d="M210 330 L293 899" stroke="#FFFFFF" stroke-width="4.8" stroke-linecap="round" opacity="0.64"/><path d="M194 317 L111 1157" stroke="#FFFFFF" stroke-width="7.0" stroke-linecap="round" opacity="0.47"/><path d="M179 322 L-106 1168" stroke="#FFFFFF" stroke-width="7.2" stroke-linecap="round" opacity="0.49"/><path d="M171 302 L-156 791" stroke="#FFFFFF" stroke-width="7.3" stroke-linecap="round" opacity="0.43"/><path d="M168 296 L-344 866" stroke="#FFFFFF" stroke-width="7.4" stroke-linecap="round" opacity="0.64"/><path d="M151 292 L-498 714" stroke="#FFFFFF" stroke-width="6.4" stroke-linecap="round" opacity="0.64"/><path d="M131 292 L-717 675" stroke="#FFFFFF" stroke-width="5.7" stroke-linecap="round" opacity="0.68"/><path d="M131 279 L-570 474" stroke="#FFFFFF" stroke-width="8.7" stroke-linecap="round" opacity="0.76"/><path d="M140 262 L-614 285" stroke="#FFFFFF" stroke-width="3.1" stroke-linecap="round" opacity="0.58"/><path d="M150 252 L-184 197" stroke="#FFFFFF" stroke-width="7.4" stroke-linecap="round" opacity="0.41"/><path d="M144 238 L-686 -97" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.57"/><path d="M137 215 L-540 -284" stroke="#FFFFFF" stroke-width="7.9" stroke-linecap="round" opacity="0.49"/><path d="M160 217 L-454 -448" stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" opacity="0.43"/><path d="M170 215 L-75 -170" stroke="#FFFFFF" stroke-width="5.8" stroke-linecap="round" opacity="0.64"/><path d="M184 217 L-18 -341" stroke="#FFFFFF" stroke-width="5.1" stroke-linecap="round" opacity="0.63"/><path d="M197 190 L170 -446" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" opacity="0.69"/><path d="M203 183 L237 -630" stroke="#FFFFFF" stroke-width="8.0" stroke-linecap="round" opacity="0.75"/><path d="M217 203 L323 -141" stroke="#FFFFFF" stroke-width="6.6" stroke-linecap="round" opacity="0.38"/><path d="M223 212 L405 -152" stroke="#FFFFFF" stroke-width="4.9" stroke-linecap="round" opacity="0.38"/><path d="M231 220 L457 -69" stroke="#FFFFFF" stroke-width="5.1" stroke-linecap="round" opacity="0.36"/><path d="M256 224 L578 15" stroke="#FFFFFF" stroke-width="4.4" stroke-linecap="round" opacity="0.52"/><path d="M245 239 L1050 -138" stroke="#FFFFFF" stroke-width="8.7" stroke-linecap="round" opacity="0.58"/><path d="M248 250 L609 172" stroke="#FFFFFF" stroke-width="5.0" stroke-linecap="round" opacity="0.48"/></g>' +
+        '<g clip-path="url(#sp-reveal)">' +
+          '<image href="assets/icons/logo-video.png" x="0" y="0" width="1388" height="416"/>' +
+        '</g>' +
+        '<g class="sp-flash">' +
+          '<circle class="sp-halo" cx="200" cy="260" r="719" fill="url(#sp-burstGrad)" filter="url(#sp-haloF)"/>' +
+          '<circle class="sp-burst" cx="200" cy="260" r="812" fill="url(#sp-burstGrad)"/>' +
+          '<g class="sp-rays2" filter="url(#sp-soft)"><path d="M257 262 L998 280" stroke="#FFFFFF" stroke-width="4.1" stroke-linecap="round" opacity="0.55"/><path d="M239 278 L673 471" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.48"/><path d="M233 287 L580 565" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.51"/><path d="M219 296 L425 661" stroke="#FFFFFF" stroke-width="3.0" stroke-linecap="round" opacity="0.62"/><path d="M210 316 L391 1254" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" opacity="0.40"/><path d="M188 316 L55 950" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" opacity="0.50"/><path d="M167 310 L-352 1099" stroke="#FFFFFF" stroke-width="5.6" stroke-linecap="round" opacity="0.47"/><path d="M156 296 L-579 905" stroke="#FFFFFF" stroke-width="3.7" stroke-linecap="round" opacity="0.42"/><path d="M164 273 L-687 566" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" opacity="0.58"/><path d="M161 261 L-569 263" stroke="#FFFFFF" stroke-width="4.1" stroke-linecap="round" opacity="0.53"/><path d="M144 237 L-791 -163" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.36"/><path d="M170 237 L-529 -330" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" opacity="0.41"/><path d="M175 221 L-306 -556" stroke="#FFFFFF" stroke-width="3.9" stroke-linecap="round" opacity="0.50"/><path d="M194 225 L115 -297" stroke="#FFFFFF" stroke-width="4.7" stroke-linecap="round" opacity="0.73"/><path d="M204 224 L293 -521" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" opacity="0.36"/><path d="M221 223 L431 -149" stroke="#FFFFFF" stroke-width="2.9" stroke-linecap="round" opacity="0.49"/><path d="M229 236 L866 -304" stroke="#FFFFFF" stroke-width="5.4" stroke-linecap="round" opacity="0.69"/><path d="M249 239 L1010 -91" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.54"/></g>' +
+        '</g>' +
+      '</g>' +
       '</svg>';
   }
 
