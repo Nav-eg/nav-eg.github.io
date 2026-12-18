@@ -68,12 +68,12 @@
       '</svg>';
   }
 
-  /* splash: the plain static logo, no motion — WebP with a density srcset so it stays sharp */
+  /* splash: the plain static logo, lossless PNG with a density srcset so it stays sharp */
   function spScene() {
     return '<picture class="sp-logo">' +
-      '<source type="image/webp" sizes="(min-width:900px) 340px, calc(100vw - 108px)" ' +
-      'srcset="assets/icons/logo-splash-420.webp 420w, assets/icons/logo-splash-840.webp 840w, assets/icons/logo-splash-1260.webp 1260w">' +
-      '<img src="assets/icons/logo-splash-840.png" width="840" height="270" alt="NAV" decoding="async" fetchpriority="high">' +
+      '<img src="assets/icons/logo-splash-840.png" width="840" height="270" alt="NAV" decoding="async" fetchpriority="high" ' +
+      'sizes="(min-width:900px) 340px, calc(100vw - 48px)" ' +
+      'srcset="assets/icons/logo-splash-420.png 420w, assets/icons/logo-splash-840.png 840w, assets/icons/logo-splash-1260.png 1260w, assets/icons/logo-splash-1680.png 1680w">' +
       '</picture>';
   }
 
@@ -81,10 +81,10 @@
     return {
       raw: '<div class="splash">' +
         '<div class="sp-glow"></div>' +
-        '<div class="sp-stage">' +
+        '<div class="sp-stage"><div class="sp-lockup">' +
         '<div class="sp-scene">' + spScene() + '</div>' +
         '<p class="sp-slogan">خطوتك من الدار <em>للاستقرار</em></p>' +
-        '</div>' +
+        '</div></div>' +
         '<div class="sp-foot"><button class="sp-btn" data-act="sp-go">يلا نبدأ</button></div>' +
         '</div>',
     };
@@ -194,7 +194,7 @@
       html: '<section class="hero">' + N.hdrArt(346) +
         '<div class="hero-top"><span class="hero-mark">' + N.mark(104) + '</span>' +
         '<button class="icon-btn" data-act="share" aria-label="مشاركة">' + I.share + '</button></div>' +
-        '<p class="kicker">NAV — بداية طريقك</p>' +
+        '<p class="hero-slogan">خطوتك من الدار <em>للاستقرار</em></p>' +
         '<h1>' + hi + ' يا ' + esc(p.name || 'صاحبنا') + '.<br>إيه خطوتك النهارده؟</h1>' +
         '<p class="lead">' + hCount + ' ' + pl(hCount, 'مكان سكن متاح', 'مكانين سكن متاحين', 'أماكن سكن متاحة') + ' و' + jCount + ' ' + pl(jCount, 'فرصة شغل', 'فرصتين شغل', 'فرص شغل') + '، في مكان واحد.</p>' +
         '</section>' +
