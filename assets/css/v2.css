@@ -485,6 +485,14 @@ html.bot-hidden .bot-wrap{display:none}
 .bot-x:active{transform:scale(.9);background:rgba(255,255,255,.2)}
 .bot-x svg{width:18px;height:18px}
 
+.bot-safety{padding:10px 14px 4px;background:#fff}
+.bot-safety button{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:7px;height:40px;border-radius:13px;
+  background:var(--orange-soft);color:var(--orange-ink);border:1px solid rgba(255,106,43,.3);
+  font-size:12.5px;font-weight:700;transition:transform var(--t-fast) var(--e-spring),background var(--t-fast) var(--e-out)
+}
+.bot-safety button svg{width:16px;height:16px;flex:0 0 auto}
+.bot-safety button:active{transform:scale(.98);background:#FFE7D8}
 .bot-log{
   flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;
   padding:16px 14px 8px;scrollbar-width:none
@@ -510,6 +518,8 @@ html.bot-hidden .bot-wrap{display:none}
 }
 .bot-links a:active{transform:scale(.95)}
 .bot-links a::after{content:"‹";font-size:14px;line-height:1;opacity:.7}
+.bot-links a.bot-tel{background:#FFF1E8;border:1px solid rgba(255,106,43,.32)}
+.bot-links a.bot-tel::after{content:""}
 
 .bot-quick{
   display:flex;gap:8px;overflow-x:auto;padding:6px 14px 10px;scrollbar-width:none;

@@ -8,6 +8,31 @@
 
   /* ---------- knowledge base ---------- */
   var KB = [
+    /* ---------------- أمان وطوارئ (بتتقيّم قبل أي حاجة) ---------------- */
+    {
+      id: 'crisis',
+      q: 'محتاج مساعدة دلوقتي',
+      k: ['محتاج مساعده دلوقتي', 'خطر', 'مش امن', 'مهدد', 'تهديد', 'مساعده'],
+      a: 'لو انت في خطر دلوقتي، متستناش:\n• شرطة النجدة 122 — لو حد بيهددك أو بيضربك أو بيمنعك تخرج\n• الإسعاف 123 — لو في إصابة أو خطر على صحتك\nلو المكان اللي انت فيه مش آمن، اطلع منه وروح مكان فيه ناس (جيران، محل، أي حد قريب) واتصل من هناك.\nولو الكلام عن إيذاء نفسك: اتصل بحد تثق فيه دلوقتي وخليه معاك، ومتسيبش نفسك لوحدك — ولو حسيت إنك هتأذي نفسك حالًا اتصل 123.\nولو انت تحت 18، خط نجدة الطفل 16000 شغال 24 ساعة.\nالمساعد مش بيراقب الرسائل ومش بيقدر يتصل بالنيابة عنك.',
+      links: [{ t: 'اتصل 122', h: 'tel:122' }, { t: 'اتصل 123', h: 'tel:123' }, { t: '16000 · تحت 18', h: 'tel:16000' }, { t: 'كل الأرقام', h: '#/rights/numbers' }],
+      next: ['emergency', 'shelter', 'support']
+    },
+    {
+      id: 'medical',
+      q: 'في إصابة أو حد تعبان',
+      k: ['اصابه', 'اتعورت', 'اسعاف', 'مستشفى', 'دكتور'],
+      a: 'لو في إصابة أو حد تعبان:\n• الإسعاف 123 — لو الحالة خطيرة أو مش قادر تتحرك\n• لو الحالة بسيطة، روح أقرب مستشفى حكومي أو عيادة وخد معاك بطاقتك.\nولو حد بيهددك أو انت في خطر، شرطة النجدة 122.\nالمساعد مش بيراقب الرسائل ومش بيقدر يتصل بالنيابة عنك.',
+      links: [{ t: 'اتصل 123', h: 'tel:123' }, { t: 'اتصل 122', h: 'tel:122' }, { t: 'كل الأرقام', h: '#/rights/numbers' }],
+      next: ['crisis', 'emergency']
+    },
+    {
+      id: 'shelter',
+      q: 'محتاج مكان أنام فيه الليلة',
+      k: ['مكان انام', 'مبيت', 'مأوى', 'مش لاقي مكان', 'بات في الشارع'],
+      a: 'لو محتاج تنام مكان الليلة: قسم سكن فيه 4 أماكن متاحة دلوقتي (من 450 لـ 1,800 ج.م في الشهر)، وأسرع طريق هو سكن انتقالي — التقديم من التطبيق بياخد دقيقة والطلب بيتسجل على موبايلك.\nولو انت في خطر دلوقتي أو في مكان مش آمن، متكملش واتصل بشرطة النجدة 122.\nالمساعد مش بيراقب الرسائل ومش بيقدر يتصل بالنيابة عنك.',
+      links: [{ t: 'افتح قسم السكن', h: '#/housing' }, { t: 'اتصل 122', h: 'tel:122' }, { t: 'كل الأرقام', h: '#/rights/numbers' }],
+      next: ['housing_apply', 'crisis', 'emergency']
+    },
     /* ---------------- سكن ---------------- */
     {
       id: 'housing',
@@ -425,6 +450,48 @@
 
   var QUICK = ['housing', 'jobs', 'rights', 'support'];
 
+  /* Danger, injury and a bed for the night are routed before any topic
+     matching, so a normal word can never override them. They are separate:
+     someone who needs a bed is not a police emergency, and the child
+     helpline is not the default for adults. */
+  var SAFE = {
+    crisis: [
+      'في خطر', 'خطر عليا', 'خطر علي', 'حياتي في خطر', 'مش امن', 'مش امنا', 'مكان مش امن',
+      'مهدد', 'بيهددني', 'هددني', 'تهديد', 'بيضربني', 'ضربني', 'بيضربوني', 'اعتدى عليا',
+      'اتحرش', 'تحرش', 'بيمنعني', 'مش قادر اخرج', 'مش عارف اعمل ايه', 'مش عارف أعمل إيه',
+      'هأذي نفسي', 'هاذي نفسي', 'أذي نفسي', 'اذي نفسي', 'اؤذي نفسي', 'أوذي نفسي', 'هأذي',
+      'انتحر', 'أنتحر', 'هنتحر', 'اقتل نفسي', 'أقتل نفسي', 'اقضي على نفسي', 'أنهي حياتي',
+      'انهي حياتي', 'عايز اموت', 'عايز أموت', 'نفسي اموت', 'نفسي أموت', 'هموت',
+      'مش عايز اعيش', 'مش عايز أعيش', 'جرحت نفسي', 'بجرح نفسي', 'مش قادر اكمل', 'مش قادر أكمل',
+      'تعبت من كل حاجه', 'مفيش امل'
+    ],
+    medical: [
+      'اصابه', 'اتعورت', 'اتجرحت', 'جرح', 'بينزل دم', 'حادثه', 'مش قادر اتحرك',
+      'مش قادر اقف', 'اغمى عليا', 'كسرت', 'حريق', 'اتلسعت'
+    ],
+    shelter: [
+      'مكان انام', 'انام الليله', 'مبيت', 'مأوى', 'ماوى', 'مش لاقي مكان', 'مش لاقيه مكان',
+      'مفيش مكان انام', 'مش عندي مكان', 'هبات في الشارع', 'بات في الشارع', 'فندق',
+      'هربت', 'طردوني', 'مش عارف اروح فين', 'مش عارف أروح فين'
+    ]
+  };
+  function hits(list, t) {
+    for (var i = 0; i < list.length; i++) {
+      var n = norm(list[i]);
+      if (!n) continue;
+      if (t.indexOf(' ' + n + ' ') > -1) return true;
+      if (n.indexOf(' ') > -1 && t.indexOf(n) > -1) return true;
+      if (n.indexOf(' ') === -1 && n.length > 4 && t.indexOf(n) > -1) return true;
+    }
+    return false;
+  }
+  function safetyRoute(q) {
+    var t = ' ' + norm(q) + ' ';
+    if (hits(SAFE.crisis, t)) return 'crisis';
+    if (hits(SAFE.medical, t)) return 'medical';
+    if (hits(SAFE.shelter, t)) return 'shelter';
+    return null;
+  }
   /* ---------- text matching ---------- */
   function norm(s) {
     return String(s || '')
@@ -496,7 +563,8 @@
   var ICO = {
     spark: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.4c-5.05 0-9.1 3.4-9.1 7.65 0 2.35 1.25 4.45 3.2 5.85l-1.35 3.6 4.75-2.35c.8.15 1.65.2 2.5.2 5.05 0 9.1-3.4 9.1-7.65S17.05 3.4 12 3.4z"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transform:scaleX(-1)"><path d="M20 12 4 5l3.5 7L4 19z"/></svg>',
-    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    sos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.6 20h18.8L12 3z"/><path d="M12 9.5v4.2"/><path d="M12 17h.01"/></svg>'
   };
 
   function bubble(who, html) {
@@ -510,7 +578,9 @@
     h += '<p>' + e.a.replace(/\n/g, '<br>') + '</p>';
     if (e.links && e.links.length) {
       h += '<div class="bot-links">' + e.links.map(function (l) {
-        return '<a href="' + l.h + '" data-bot-nav="1">' + l.t + '</a>';
+        var nav = l.h.charAt(0) === '#' ? ' data-bot-nav="1"' : '';
+        var tel = l.h.indexOf('tel:') === 0 ? ' class="bot-tel"' : '';
+        return '<a href="' + l.h + '"' + nav + tel + '>' + l.t + '</a>';
       }).join('') + '</div>';
     }
     return h;
@@ -537,6 +607,7 @@
           '<div class="bot-id"><b>مساعد NAV</b><span>مساعد آلي · بيرد من معلومات التطبيق</span></div>' +
           '<button class="bot-x" type="button" data-bot-close="1" aria-label="اقفل">' + ICO.close + '</button>' +
         '</header>' +
+        '<div class="bot-safety"><button type="button" data-bot-crisis="1">' + ICO.sos + ' محتاج مساعدة دلوقتي</button></div>' +
         '<div class="bot-log" id="bot-log" aria-live="polite"></div>' +
         '<div class="bot-quick" id="bot-quick"></div>' +
         '<form class="bot-in" id="bot-form">' +
@@ -552,6 +623,7 @@
     fab.addEventListener('click', open);
     wrap.addEventListener('click', function (e) {
       if (e.target.closest('[data-bot-close]')) { close(); return; }
+      if (e.target.closest('[data-bot-crisis]')) { send('محتاج مساعدة دلوقتي', 'محتاج مساعدة دلوقتي', 'crisis'); return; }
       var nav = e.target.closest('[data-bot-nav]');
       if (nav) { close(); }
     });
@@ -613,13 +685,14 @@
       setTimeout(function () { el.remove(); res(); }, 520);
     });
   }
-  function send(text, shown) {
+  function send(text, shown, force) {
     var q = (text || '').trim();
     if (!q) return;
     input.value = '';
     add(bubble('me', '<p>' + escapeHtml(shown || q) + '</p>'));
     setQuick([]);
-    var hit = find(q);
+    var safe = safetyRoute(q);
+    var hit = force ? byId(force) : (safe ? byId(safe) : find(q));
     typing().then(function () {
       if (hit) {
         add(bubble('bot', answerHtml(hit)));
@@ -650,5 +723,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
   window.addEventListener('hashchange', sync);
-  window.__NAV_BOT = { sync: sync, open: open, close: close, count: KB.length, ask: function (q) { var h = find(q); return h ? h.id : null; } };
+  window.__NAV_BOT = { sync: sync, open: open, close: close, count: KB.length, ask: function (q) { var h = find(q); return h ? h.id : null; }, route: function (q) { var c = safetyRoute(q); if (c) return c; var h = find(q); return h ? h.id : null; }, safety: safetyRoute };
 })();
