@@ -68,11 +68,13 @@
       '</svg>';
   }
 
-  /* splash: the plain static logo, no motion */
+  /* splash: the plain static logo, no motion — WebP with a density srcset so it stays sharp */
   function spScene() {
-    return '<svg viewBox="0 0 1388 416" aria-hidden="true" class="sp-intro">' +
-      '<image href="assets/icons/logo-video.png" x="0" y="0" width="1388" height="416"/>' +
-      '</svg>';
+    return '<picture class="sp-logo">' +
+      '<source type="image/webp" sizes="(min-width:900px) 340px, calc(100vw - 108px)" ' +
+      'srcset="assets/icons/logo-splash-420.webp 420w, assets/icons/logo-splash-840.webp 840w, assets/icons/logo-splash-1260.webp 1260w">' +
+      '<img src="assets/icons/logo-splash-840.png" width="1388" height="416" alt="NAV" decoding="async" fetchpriority="high">' +
+      '</picture>';
   }
 
   N.route('/splash', function () {
@@ -194,7 +196,7 @@
         '<button class="icon-btn" data-act="share" aria-label="مشاركة">' + I.share + '</button></div>' +
         '<p class="kicker">NAV — بداية طريقك</p>' +
         '<h1>' + hi + ' يا ' + esc(p.name || 'صاحبنا') + '.<br>إيه خطوتك النهارده؟</h1>' +
-        '<p class="lead">' + hCount + ' ' + pl(hCount, 'مكان سكن متاح', 'مكانين سكن متاحين', 'أماكن سكن متاحة') + ' و' + jCount + ' ' + pl(jCount, 'فرصة شغل', 'فرصتين شغل', 'فرص شغل') + '، وحد يرد عليك لو احتجت.</p>' +
+        '<p class="lead">' + hCount + ' ' + pl(hCount, 'مكان سكن متاح', 'مكانين سكن متاحين', 'أماكن سكن متاحة') + ' و' + jCount + ' ' + pl(jCount, 'فرصة شغل', 'فرصتين شغل', 'فرص شغل') + '، في مكان واحد.</p>' +
         '</section>' +
         '<div class="wrap tight" style="margin-top:-30px;position:relative;z-index:3">' +
         '<div class="bigrows">' +

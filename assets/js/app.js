@@ -88,20 +88,24 @@
     return '<img class="mark" src="assets/icons/logo.png" width="' + w + '" alt="NAV" style="width:' + w + 'px;height:auto;display:block">';
   }
 
-  /* header art: navy->violet gradient, orange wave, light bottom curve */
+  /* header art: deep navy gradient, orange arc, soft light sweep, cream bottom curve */
   function hdrArt(h, tone) {
     h = h || 138;
     var id = 'hg' + Math.random().toString(36).slice(2, 6);
-    var top = tone === 'job' ? '#2A1B72' : '#0A1A2F';
-    var mid = tone === 'job' ? '#4C1D95' : '#1B1464';
-    var end = tone === 'job' ? '#7C3AED' : '#6D28D9';
+    var gid = 'gl' + Math.random().toString(36).slice(2, 6);
+    var top = tone === 'job' ? '#001C5D' : '#00113D';
+    var mid = tone === 'job' ? '#0A2A70' : '#001C5D';
+    var end = tone === 'job' ? '#123B8C' : '#0A2A70';
     return '<svg class="hdr-art" viewBox="0 0 390 ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2=".92" y2="1">' +
-      '<stop offset="0" stop-color="' + top + '"/><stop offset=".4" stop-color="' + mid + '"/>' +
-      '<stop offset=".74" stop-color="' + (tone === 'job' ? '#5B21B6' : '#4C1D95') + '"/><stop offset="1" stop-color="' + end + '"/></linearGradient></defs>' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2=".9" y2="1">' +
+      '<stop offset="0" stop-color="' + top + '"/><stop offset=".45" stop-color="' + mid + '"/>' +
+      '<stop offset=".78" stop-color="' + (tone === 'job' ? '#0F3480' : '#0A2A70') + '"/><stop offset="1" stop-color="' + end + '"/></linearGradient>' +
+      '<radialGradient id="' + gid + '" cx=".84" cy=".02" r=".72">' +
+      '<stop offset="0" stop-color="#FEA203" stop-opacity=".2"/><stop offset="1" stop-color="#FEA203" stop-opacity="0"/></radialGradient></defs>' +
       '<rect width="390" height="' + h + '" fill="url(#' + id + ')"/>' +
-      '<path d="M0 0 H238 C156 18 82 42 0 76 Z" fill="#FF6A2B" opacity=".95"/>' +
-      '<path d="M0 ' + (h - 34) + ' C 78 ' + (h - 14) + ', 150 ' + (h - 8) + ', 195 ' + (h - 8) + ' C 258 ' + (h - 8) + ', 322 ' + (h - 20) + ', 390 ' + (h - 40) + ' L390 ' + h + ' L0 ' + h + ' Z" fill="#F4F1FF"/>' +
+      '<rect width="390" height="' + h + '" fill="url(#' + gid + ')"/>' +
+      '<path d="M0 0 H156 C108 12 52 28 0 50 Z" fill="#FEA203" opacity=".95"/>' +
+      '<path d="M0 ' + (h - 34) + ' C 78 ' + (h - 14) + ', 150 ' + (h - 8) + ', 195 ' + (h - 8) + ' C 258 ' + (h - 8) + ', 322 ' + (h - 20) + ', 390 ' + (h - 40) + ' L390 ' + h + ' L0 ' + h + ' Z" fill="#F4F6FB"/>' +
       '</svg>';
   }
 
@@ -176,20 +180,34 @@
     var pg = app.querySelector('.page');
     if (pg) pg.scrollTop = 0;
     window.scrollTo(0, 0);
+    syncTopbar();
     if (out.after) out.after();
   }
+
+  /* top bar compresses once the content under it starts moving */
+  function syncTopbar() {
+    var tb = app.querySelector('.topbar');
+    if (!tb) return;
+    var pg = app.querySelector('.page');
+    var y = (pg && pg.scrollHeight > pg.clientHeight ? pg.scrollTop : 0) || window.scrollY || 0;
+    if (y > 6) tb.classList.add('is-stuck');
+    else tb.classList.remove('is-stuck');
+  }
+  app.addEventListener('scroll', syncTopbar, true);
+  window.addEventListener('scroll', syncTopbar, { passive: true });
 
 
   /* ---------------- camera push through the logo door ---------------- */
   function zoomThroughDoor(dest) {
     var stage = document.querySelector('.sp-stage');
-    var svg = document.querySelector('.sp-scene svg');
-    if (!stage || !svg) { location.replace(dest); return; }
-    var sr = svg.getBoundingClientRect();
-    var kx = sr.width / 1200, ky = sr.height / 385;
-    var doorCx = sr.left + 172 * kx;
-    var doorCy = sr.top + 241 * ky;
-    var doorW = 116 * kx, doorH = 240 * ky;
+    var logo = document.querySelector('.sp-logo img');
+    if (!stage || !logo) { location.replace(dest); return; }
+    /* the orange door inside the wordmark, measured off the art: 14.37% across,
+       62.38% down, 9.58% wide and 74.28% tall of the logo box */
+    var sr = logo.getBoundingClientRect();
+    var doorCx = sr.left + sr.width * 0.1437;
+    var doorCy = sr.top + sr.height * 0.6238;
+    var doorW = sr.width * 0.0958, doorH = sr.height * 0.7428;
     var vw = window.innerWidth, vh = window.innerHeight;
     var scale = Math.max(vw / doorW, vh / doorH) * 1.35;
     var st = stage.getBoundingClientRect();
