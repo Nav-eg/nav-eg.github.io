@@ -1,4 +1,4 @@
-const CACHE = 'nav-v38';
+const CACHE = 'nav-v39';
 const SHELL = [
   './',
   'index.html',
@@ -6,7 +6,6 @@ const SHELL = [
   'assets/css/app.css',
   'assets/css/v2.css',
   'assets/icons/logo.png',
-  'assets/icons/logo-video.png',
   'assets/icons/logo-splash-420.webp',
   'assets/icons/logo-splash-840.webp',
   'assets/icons/logo-splash-1260.webp',
@@ -17,7 +16,9 @@ const SHELL = [
   'assets/js/app.js',
   'assets/icons/favicon.svg',
   'assets/icons/icon-192.png',
-  'assets/icons/icon-512.png'
+  'assets/icons/icon-512.png',
+  'assets/icons/icon-maskable-512.png',
+  'assets/icons/apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (e) => {

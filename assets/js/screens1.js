@@ -73,7 +73,7 @@
     return '<picture class="sp-logo">' +
       '<source type="image/webp" sizes="(min-width:900px) 340px, calc(100vw - 108px)" ' +
       'srcset="assets/icons/logo-splash-420.webp 420w, assets/icons/logo-splash-840.webp 840w, assets/icons/logo-splash-1260.webp 1260w">' +
-      '<img src="assets/icons/logo-splash-840.png" width="1388" height="416" alt="NAV" decoding="async" fetchpriority="high">' +
+      '<img src="assets/icons/logo-splash-840.png" width="840" height="270" alt="NAV" decoding="async" fetchpriority="high">' +
       '</picture>';
   }
 
