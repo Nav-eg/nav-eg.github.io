@@ -192,7 +192,7 @@
       topbar: null,
       tab: 'home',
       html: '<section class="hero">' + N.hdrArt(346) +
-        '<div class="hero-top"><span class="tb-mark">' + N.mark(96) + '</span>' +
+        '<div class="hero-top"><span class="hero-mark">' + N.mark(104) + '</span>' +
         '<button class="icon-btn" data-act="share" aria-label="مشاركة">' + I.share + '</button></div>' +
         '<p class="kicker">NAV — بداية طريقك</p>' +
         '<h1>' + hi + ' يا ' + esc(p.name || 'صاحبنا') + '.<br>إيه خطوتك النهارده؟</h1>' +

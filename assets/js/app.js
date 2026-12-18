@@ -93,19 +93,19 @@
     h = h || 138;
     var id = 'hg' + Math.random().toString(36).slice(2, 6);
     var gid = 'gl' + Math.random().toString(36).slice(2, 6);
-    var top = tone === 'job' ? '#001C5D' : '#00113D';
-    var mid = tone === 'job' ? '#0A2A70' : '#001C5D';
-    var end = tone === 'job' ? '#123B8C' : '#0A2A70';
+    var top = tone === 'job' ? '#2A1B72' : '#0A1A2F';
+    var mid = tone === 'job' ? '#4C1D95' : '#1B1464';
+    var end = tone === 'job' ? '#7C3AED' : '#6D28D9';
     return '<svg class="hdr-art" viewBox="0 0 390 ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2=".9" y2="1">' +
       '<stop offset="0" stop-color="' + top + '"/><stop offset=".45" stop-color="' + mid + '"/>' +
-      '<stop offset=".78" stop-color="' + (tone === 'job' ? '#0F3480' : '#0A2A70') + '"/><stop offset="1" stop-color="' + end + '"/></linearGradient>' +
+      '<stop offset=".78" stop-color="' + (tone === 'job' ? '#5B21B6' : '#4C1D95') + '"/><stop offset="1" stop-color="' + end + '"/></linearGradient>' +
       '<radialGradient id="' + gid + '" cx=".84" cy=".02" r=".72">' +
-      '<stop offset="0" stop-color="#FEA203" stop-opacity=".2"/><stop offset="1" stop-color="#FEA203" stop-opacity="0"/></radialGradient></defs>' +
+      '<stop offset="0" stop-color="#FF6A2B" stop-opacity=".18"/><stop offset="1" stop-color="#FF6A2B" stop-opacity="0"/></radialGradient></defs>' +
       '<rect width="390" height="' + h + '" fill="url(#' + id + ')"/>' +
       '<rect width="390" height="' + h + '" fill="url(#' + gid + ')"/>' +
-      '<path d="M0 0 H156 C108 12 52 28 0 50 Z" fill="#FEA203" opacity=".95"/>' +
-      '<path d="M0 ' + (h - 34) + ' C 78 ' + (h - 14) + ', 150 ' + (h - 8) + ', 195 ' + (h - 8) + ' C 258 ' + (h - 8) + ', 322 ' + (h - 20) + ', 390 ' + (h - 40) + ' L390 ' + h + ' L0 ' + h + ' Z" fill="#F4F6FB"/>' +
+      '<path d="M0 0 H238 C156 18 82 42 0 76 Z" fill="#FF6A2B" opacity=".95"/>' +
+      '<path d="M0 ' + (h - 34) + ' C 78 ' + (h - 14) + ', 150 ' + (h - 8) + ', 195 ' + (h - 8) + ' C 258 ' + (h - 8) + ', 322 ' + (h - 20) + ', 390 ' + (h - 40) + ' L390 ' + h + ' L0 ' + h + ' Z" fill="#F4F1FF"/>' +
       '</svg>';
   }
 
@@ -205,9 +205,9 @@
     /* the orange door inside the wordmark, measured off the art: 14.37% across,
        62.38% down, 9.58% wide and 74.28% tall of the logo box */
     var sr = logo.getBoundingClientRect();
-    var doorCx = sr.left + sr.width * 0.1437;
-    var doorCy = sr.top + sr.height * 0.6238;
-    var doorW = sr.width * 0.0958, doorH = sr.height * 0.7428;
+    var doorCx = sr.left + sr.width * 0.1438;
+    var doorCy = sr.top + sr.height * 0.6267;
+    var doorW = sr.width * 0.0996, doorH = sr.height * 0.7247;
     var vw = window.innerWidth, vh = window.innerHeight;
     var scale = Math.max(vw / doorW, vh / doorH) * 1.35;
     var st = stage.getBoundingClientRect();
