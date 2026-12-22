@@ -587,6 +587,7 @@
   }
 
   /* ---------- shell ---------- */
+  var FACE = '<img class="bot-face" src="assets/img/mascot-face-256.png" alt="" width="52" height="52" decoding="async">';
   var fab, wrap, log, quick, input, opened = false, greeted = false;
 
   function build() {
@@ -594,7 +595,7 @@
     fab.className = 'bot-fab';
     fab.type = 'button';
     fab.setAttribute('aria-label', 'مساعد NAV');
-    fab.innerHTML = ICO.spark + '<span class="bot-fab-txt">مساعد</span>';
+    fab.innerHTML = FACE + '<span class="bot-fab-txt">مساعد</span>';
     document.body.appendChild(fab);
 
     wrap = document.createElement('div');
@@ -603,7 +604,7 @@
       '<div class="bot-veil" data-bot-close="1"></div>' +
       '<section class="bot-sheet" role="dialog" aria-modal="true" aria-label="مساعد NAV">' +
         '<header class="bot-head">' +
-          '<span class="bot-ava">' + ICO.spark + '</span>' +
+          '<span class="bot-ava">' + FACE + '</span>' +
           '<div class="bot-id"><b>مساعد NAV</b><span>مساعد آلي · بيرد من معلومات التطبيق</span></div>' +
           '<button class="bot-x" type="button" data-bot-close="1" aria-label="اقفل">' + ICO.close + '</button>' +
         '</header>' +

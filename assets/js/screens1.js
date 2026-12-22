@@ -25,7 +25,11 @@
     var bar = '<div class="w-steps"><i class="on"></i><i class="' + (s > 1 ? 'on' : '') + '"></i><i class="' + (s > 2 ? 'on' : '') + '"></i></div>';
     if (s === 0) {
       return '<div class="welcome">' + N.mark(190) +
-        '<h1>بداية طريقك<br>تبدأ من <em>هنا</em>.</h1>' +
+        '<div class="w-hero"><h1>بداية طريقك<br>تبدأ من <em>هنا</em>.</h1>' +
+        '<picture class="w-mascot">' +
+          '<source type="image/webp" srcset="assets/img/mascot-320.webp 190w, assets/img/mascot-560.webp 332w" sizes="96px">' +
+          '<img src="assets/img/mascot-320.png" width="190" height="320" alt="" aria-hidden="true" decoding="async">' +
+        '</picture></div>' +
         '<p>NAV بيجمع لك سكن وشغل ودعم في مكان واحد، عشان تبدأ حياتك المستقلة من غير ما تدور لوحدك.</p>' +
         '<div class="w-pts"><div><span>١</span>سكن قريب من شغلك وبسعر تعرفه قبل ما تروح</div><div><span>٢</span>وظائف تناسب مرحلتك وخبرتك</div><div><span>٣</span>حقوقك وحد تتكلم معاه وقت ما تحتاج</div></div>' +
         '<div class="w-foot"><button class="btn btn-primary btn-block" data-act="ob-start">يلا نبدأ</button>' +
@@ -77,6 +81,136 @@
       '</picture>';
   }
 
+  /* first open: the logo draws in, NAV rises in, then talks the user through
+     the app. The bubble text is the source of truth (reads the same with the
+     sound off); the voice clip is the same script, timed to the same lines. */
+  var GREET = [
+    'أهلاً بيك! أنا ناف.',
+    'وهكون معاك خطوة بخطوة.',
+    'هنا سكن، وشغل، وحقوقك، ودعم — كل ده في مكان واحد.',
+    'خطوتك من الدار للاستقرار.',
+    'يلا نبدأ.'
+  ];
+  var CUE_VOICE = [0, 2.3, 4.75, 10.2, 12.6];   /* measured off the clip's pauses */
+  var CUE_TEXT = [0, 1.0, 1.8, 3.3, 4.3];       /* muted pace */
+  var GREET_BACK = ['أهلاً بيك تاني.'];
+
+  function firstRun() {
+    try {
+      var st = JSON.parse(localStorage.getItem('nav.v1') || '{}');
+      return !(st && st.flags && st.flags.splashSeen);
+    } catch (e) { return true; }
+  }
+
+  function spGreeter() {
+    return '<div class="sp-greet">' +
+      '<div class="sp-mascot" role="button" tabindex="0" aria-label="ناف — دوس تسمعه">' +
+        '<picture>' +
+          '<source type="image/webp" srcset="assets/img/mascot-320.webp 190w, assets/img/mascot-560.webp 332w, assets/img/mascot-840.webp 498w" sizes="120px">' +
+          '<img src="assets/img/mascot-560.png" width="332" height="560" alt="ناف" decoding="async">' +
+        '</picture>' +
+      '</div>' +
+      '<div class="sp-talk">' +
+        '<div class="sp-bubble" id="sp-bubble" aria-live="polite"><p class="sp-line in">' + GREET[0] + '</p></div>' +
+        '<button class="sp-say" id="sp-say" type="button" aria-label="اسمع ناف">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>' +
+          '<span>اسمع ناف</span>' +
+        '</button>' +
+      '</div>' +
+      '<audio id="sp-voice" preload="auto" playsinline>' +
+        '<source src="assets/audio/nav-intro.mp3" type="audio/mpeg">' +
+        '<source src="assets/audio/nav-intro.ogg" type="audio/ogg">' +
+      '</audio>' +
+      '</div>';
+  }
+
+  function startGreet() {
+    var sp = document.querySelector('.splash');
+    var bub = document.getElementById('sp-bubble');
+    if (!sp || !bub) return;
+    var line = bub.querySelector('.sp-line');
+    var au = document.getElementById('sp-voice');
+    var chip = document.getElementById('sp-say');
+    var mascot = sp.querySelector('.sp-mascot');
+    var idx = 0, timers = [], voice = false;
+
+    if (!firstRun()) {
+      line.textContent = GREET_BACK[0];
+      if (chip) chip.remove();
+      sp.classList.add('sp-done');
+      return;
+    }
+
+    function paint(i) {
+      idx = i;
+      line.classList.remove('in');
+      void line.offsetWidth;
+      line.textContent = GREET[i];
+      line.classList.add('in');
+    }
+    function clearTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
+    function done() { clearTimers(); sp.classList.add('sp-done'); }
+    function textRun() {
+      clearTimers();
+      for (var i = 1; i < CUE_TEXT.length; i++) {
+        (function (k) { timers.push(setTimeout(function () { if (!voice) paint(k); }, CUE_TEXT[k] * 1000)); })(i);
+      }
+      timers.push(setTimeout(function () { if (!voice) done(); }, 4600));
+    }
+    function voiceRun() {
+      clearTimers();
+      voice = true;
+      sp.classList.add('sp-speaking');
+      paint(0);
+      try { au.currentTime = 0; } catch (e) {}
+      var p = au.play();
+      if (p && p.catch) p.catch(function () { voice = false; sp.classList.remove('sp-speaking'); textRun(); });
+    }
+    function voiceStop() {
+      voice = false;
+      sp.classList.remove('sp-speaking');
+      try { au.pause(); } catch (e) {}
+    }
+
+    if (au) {
+      au.addEventListener('timeupdate', function () {
+        if (!voice) return;
+        var t = au.currentTime, k = 0;
+        for (var i = 0; i < CUE_VOICE.length; i++) if (t >= CUE_VOICE[i]) k = i;
+        if (k !== idx) paint(k);
+      });
+      au.addEventListener('ended', function () {
+        voiceStop();
+        paint(GREET.length - 1);
+        done();
+      });
+    }
+
+    /* the browser may allow it; iOS will not until a tap, and then the chip does it */
+    timers.push(setTimeout(function () {
+      if (!au) { textRun(); return; }
+      var p = au.play();
+      if (p && p.then) {
+        p.then(function () { voice = true; sp.classList.add('sp-speaking'); })
+         .catch(function () { sp.classList.add('sp-muted'); textRun(); });
+      } else { textRun(); }
+    }, 1900));
+
+    if (chip) chip.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (voice) voiceStop(); else voiceRun();
+    });
+    if (mascot) mascot.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (voice) voiceStop(); else voiceRun();
+    });
+    /* anywhere else on the splash: show the button straight away */
+    sp.addEventListener('click', function (e) {
+      if (e.target.closest('.sp-btn') || e.target.closest('.sp-say') || e.target.closest('.sp-mascot')) return;
+      done();
+    });
+  }
+
   N.route('/splash', function () {
     return {
       raw: '<div class="splash">' +
@@ -85,8 +219,10 @@
         '<div class="sp-scene">' + spScene() + '</div>' +
         '<p class="sp-slogan">خطوتك من الدار <em>للاستقرار</em></p>' +
         '</div></div>' +
-        '<div class="sp-foot"><button class="sp-btn" data-act="sp-go">يلا نبدأ</button></div>' +
+        '<div class="sp-foot">' + spGreeter() +
+        '<button class="sp-btn" data-act="sp-go">يلا نبدأ</button></div>' +
         '</div>',
+      after: startGreet,
     };
   });
 
