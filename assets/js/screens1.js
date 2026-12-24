@@ -85,8 +85,16 @@
     sparkle: 'M0,-100 C8,-30 30,-8 100,0 C30,8 8,30 0,100 C-8,30 -30,8 -100,0 C-30,-8 -8,-30 0,-100Z',
     star5: 'M0,-100 L22.45,-30.9 L95.1,-30.9 L36.33,11.8 L58.8,80.9 L0,38.2 L-58.8,80.9 L-36.33,11.8 L-95.1,-30.9 L-22.45,-30.9Z'
   };
-  /* how tall NAV stands inside the portal, as a share of its 120px box */
-  var FILL = { sparkle: 1.18, star5: 1.22 };
+  /* The face is the subject of the portal beat: the head fills the opening,
+     the star's points frame it like a portrait. These are shares of NAV's
+     own height, then of the portal's 120px box. */
+  var HEAD_Y = 0.267;  /* the lit face, as a share of his height */
+  var HEAD_X = 0.585;  /* and across his width (his hood is turned a little) */
+  var HEAD_H = 0.35;   /* how tall the head is, as a share of his height */
+  var HEAD_FILL = { sparkle: 0.82, star5: 0.95 };
+  /* measured in the captured frames: how far each frame's centre sits off the
+     star's own centre, in the portal box's own pixels */
+  var PORTAL_NUDGE = { sparkle: { x: 2.1, y: 7.5 }, star5: { x: -0.7, y: -2.2 } };
   function qp(k) {
     try { var m = new RegExp('[?&]' + k + '=([^&]+)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
     catch (e) { return null; }
@@ -103,7 +111,7 @@
     try { localStorage.setItem('nav.portal', v); } catch (e) {}
     return PORTAL;
   }
-  function fillV() { return (FILL_V > 0.3 && FILL_V < 1.5) ? FILL_V : (FILL[PORTAL] || 0.88); }
+  function headFill() { return (FILL_V > 0.2 && FILL_V < 1.2) ? FILL_V : (HEAD_FILL[PORTAL] || 0.6); }
   /* the same outline in the portal's own 120px space, for the crop */
   function clipD() {
     return shapeD().replace(/-?\d+(?:\.\d+)?/g, function (m) { return (parseFloat(m) * (120 / 220) + 60).toFixed(2); });
@@ -237,15 +245,20 @@
     sp.classList.add('sp-arming');
 
     /* the window is the star's own outline: NAV inside it is cropped by it */
-    var F = fillV();
+    var HL = headFill() * 120 / HEAD_H;      /* his height inside the 120px box */
+    var NU = PORTAL_NUDGE[PORTAL] || { x: 0, y: 0 };
+    var DX = (0.5 - HEAD_X) * HL * 498 / 840 + NU.x;/* so his face lands on the star's centre */
+    var DY = (0.5 - HEAD_Y) * HL + NU.y;
     if (win) {
       var cd = 'path("' + clipD() + '")';
       win.style.webkitClipPath = cd;
       win.style.clipPath = cd;
     }
     if (pfig) {
-      pfig.style.height = (F * 120).toFixed(2) + 'px';
-      pfig.style.width = (F * 120 * 498 / 840).toFixed(2) + 'px';
+      pfig.style.height = HL.toFixed(2) + 'px';
+      pfig.style.width = (HL * 498 / 840).toFixed(2) + 'px';
+      /* counter the star's 14deg tilt so his face stays upright in the frame */
+      pfig.style.transform = 'translate(-50%,-50%) translateX(' + DX.toFixed(2) + 'px) translateY(' + DY.toFixed(2) + 'px) rotate(-14deg)';
     }
 
     logo.style.transform = 'translate(-382px,0px) scale(1.04)';
@@ -256,16 +269,16 @@
     var base = (fig || hero).getBoundingClientRect();
     var portal = { x: Math.round(innerWidth / 2), y: Math.round(innerHeight * 0.43) };
     var ring1 = Math.round(Math.min(innerWidth * 0.86, 360));   /* the star fits the screen */
-    var ring2 = Math.round(Math.min(innerWidth * 1.25, 520));   /* then the camera goes in */
+    var ring2 = Math.round(Math.min(innerWidth * 1.08, 450));   /* then the camera goes in */
     var sc1 = ring1 / 120, sc2 = ring2 / 120;
     var dx = portal.x - star.x, dy = portal.y - star.y;
-    function heroAt(h) {
+    function heroAt(h, oy, ox) {
       var s = h / base.height;
-      return 'translate(' + (portal.x - (base.left + base.width / 2)).toFixed(1) + 'px,' +
-        ((portal.y + h / 2) - base.bottom).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+      return 'translate(' + ((portal.x + (ox || 0)) - (base.left + base.width / 2)).toFixed(1) + 'px,' +
+        ((portal.y + (oy || 0) + h / 2) - base.bottom).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
     }
-    var inside = heroAt(ring1 * F);
-    var pushIn = heroAt(ring2 * F);
+    var inside = heroAt(HL * sc1, DY * sc1, DX * sc1);
+    var pushIn = heroAt(HL * sc2, DY * sc2, DX * sc2);
 
     var rays = document.getElementById('sp-rays');
     setTimeout(function () {
@@ -313,7 +326,11 @@
     setTimeout(function () {
       anim(spark, [
         { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc1.toFixed(3) + ')' },
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc2.toFixed(3) + ')' }
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(0deg) scale(' + sc2.toFixed(3) + ')' }
+      ], { duration: 900, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
+      if (pfig) anim(pfig, [
+        { transform: 'translate(-50%,-50%) translateX(' + DX.toFixed(2) + 'px) translateY(' + DY.toFixed(2) + 'px) rotate(-14deg)' },
+        { transform: 'translate(-50%,-50%) translateX(' + DX.toFixed(2) + 'px) translateY(' + DY.toFixed(2) + 'px) rotate(0deg)' }
       ], { duration: 900, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
       hero.style.transform = pushIn;
     }, 3300);
