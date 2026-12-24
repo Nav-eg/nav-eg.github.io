@@ -72,29 +72,15 @@
       '</svg>';
   }
 
-  /* splash: the plain static logo, lossless PNG with a density srcset so it stays sharp */
-  function spScene() {
-    return '<picture class="sp-logo">' +
-      '<img src="assets/icons/logo-splash-840.png" width="840" height="270" alt="NAV" decoding="async" fetchpriority="high" ' +
-      'sizes="(min-width:900px) 340px, calc(100vw - 48px)" ' +
-      'srcset="assets/icons/logo-splash-420.png 420w, assets/icons/logo-splash-840.png 840w, assets/icons/logo-splash-1260.png 1260w, assets/icons/logo-splash-1680.png 1680w">' +
-      '</picture>';
-  }
-
-  /* first open: the door lights up, the wordmark draws in dead centre, the
-     star bursts, NAV comes out of the logo and talks the user through the app.
-     The bubble text is the source of truth (reads the same with sound off);
-     the voice clip is the same script, timed to the same lines. */
-  var GREET = [
-    'أهلاً بيك! أنا ناف.',
-    'وهكون معاك خطوة بخطوة.',
-    'هنا سكن، وشغل، وحقوقك، ودعم — كل ده في مكان واحد.',
-    'خطوتك من الدار للاستقرار.',
-    'يلا نبدأ.'
-  ];
-  var CUE_VOICE = [0, 2.3, 4.75, 10.2, 12.6];   /* measured off the clip's pauses */
-  var CUE_TEXT = [0, 1.0, 1.8, 3.3, 4.3];       /* muted pace */
-  var GREET_BACK = ['أهلاً بيك تاني.'];
+  /* ---------------- splash: the intro, beat for beat ----------------
+     The door from the wordmark sits alone and breathes -> the wordmark grows
+     out of it and sweeps wide -> the sparkle at its end flashes, and becomes
+     the portal -> the camera pushes in and NAV is standing inside the star ->
+     he steps out, the star falls away, the logo shrinks to the corner ->
+     he blinks, waves and sways.  Silent: the narration waits for the tap. */
+  var SPARK_D = 'M0,-100 C8,-30 30,-8 100,0 C30,8 8,30 0,100 C-8,30 -30,8 -100,0 C-30,-8 -8,-30 0,-100Z';
+  var DOOR_X = 0.1438, DOOR_Y = 0.6267;
+  var STAR_X = 0.929, STAR_Y = 0.228;
 
   function firstRun() {
     try {
@@ -103,35 +89,42 @@
     } catch (e) { return true; }
   }
 
-  function spMascot() {
-    return '<div class="sp-greet" id="sp-greet">' +
-      '<div class="sp-mascot" id="sp-mascot" role="button" tabindex="0" aria-label="ناف — دوس تسمعه">' +
-        '<span class="sp-halo" aria-hidden="true"></span>' +
-        '<div class="sp-figure" id="sp-figure">' +
-          '<div class="sp-puppet" id="sp-puppet">' +
-            '<picture class="sp-body-w">' +
-              '<source type="image/webp" srcset="assets/img/mascot-body-320.webp 190w, assets/img/mascot-body-560.webp 332w, assets/img/mascot-body-840.webp 498w" ' +
-                'sizes="(max-height:700px) 120px, 230px">' +
-              '<img class="sp-body" src="assets/img/mascot-body-320.png" width="498" height="840" alt="ناف" decoding="async" ' +
-                'srcset="assets/img/mascot-body-320.png 190w, assets/img/mascot-body-560.png 332w, assets/img/mascot-body-840.png 498w" ' +
-                'sizes="(max-height:700px) 120px, 230px">' +
-            '</picture>' +
-            '<picture class="sp-hand-w">' +
-              '<source type="image/webp" srcset="assets/img/mascot-hand.webp">' +
-              '<img class="sp-hand" id="sp-hand" src="assets/img/mascot-hand.png" width="192" height="230" alt="" aria-hidden="true" decoding="async">' +
-            '</picture>' +
-            '<span class="sp-face" aria-hidden="true"><i class="sp-lips"></i><i class="sp-mouth"></i><i class="sp-lid"></i></span>' +
-          '</div>' +
-        '</div>' +
-        '<span class="sp-shadow" aria-hidden="true"></span>' +
-      '</div>' +
-      '<div class="sp-talk" id="sp-talk">' +
-        '<div class="sp-bubble" id="sp-bubble" aria-live="polite"><p class="sp-line in">' + GREET[0] + '</p></div>' +
-        '<button class="sp-say" id="sp-say" type="button" aria-label="اسمع ناف">' +
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>' +
-          '<span>اسمع ناف</span>' +
-        '</button>' +
-      '</div>' +
+  function heroFigure() {
+    return '<div class="sp-figure" id="sp-figure"><div class="sp-puppet" id="sp-puppet">' +
+      '<picture class="sp-body-w">' +
+        '<source type="image/webp" srcset="assets/img/mascot-body-320.webp 190w, assets/img/mascot-body-560.webp 332w, assets/img/mascot-body-840.webp 498w" sizes="52vh">' +
+        '<img class="sp-body" src="assets/img/mascot-body-320.png" width="498" height="840" alt="ناف" decoding="async" ' +
+          'srcset="assets/img/mascot-body-320.png 190w, assets/img/mascot-body-560.png 332w, assets/img/mascot-body-840.png 498w" sizes="52vh">' +
+      '</picture>' +
+      '<picture class="sp-hand-w">' +
+        '<source type="image/webp" srcset="assets/img/mascot-hand.webp">' +
+        '<img class="sp-hand" id="sp-hand" src="assets/img/mascot-hand.png" width="192" height="230" alt="" aria-hidden="true" decoding="async">' +
+      '</picture>' +
+      '<span class="sp-face" aria-hidden="true"><i class="sp-lips"></i><i class="sp-mouth"></i><i class="sp-lid"></i></span>' +
+    '</div></div>';
+  }
+
+  function splashScene() {
+    return '<div class="splash" id="splash">' +
+      '<div class="sp-bg"></div>' +
+      '<div class="sp-rays" id="sp-rays"></div>' +
+      '<div class="sp-flare" id="sp-flare"></div>' +
+      '<picture class="sp-logo" id="sp-logo">' +
+        '<img src="assets/icons/logo-splash-840.png" width="840" height="270" alt="NAV" decoding="async" fetchpriority="high" ' +
+          'sizes="620px" srcset="assets/icons/logo-splash-420.png 420w, assets/icons/logo-splash-840.png 840w, assets/icons/logo-splash-1260.png 1260w, assets/icons/logo-splash-1680.png 1680w">' +
+      '</picture>' +
+      '<img class="sp-door" id="sp-door" src="assets/img/door-192.png" width="83" height="192" alt="" aria-hidden="true" decoding="async">' +
+      '<span class="sp-spark" id="sp-spark" aria-hidden="true">' +
+        '<svg viewBox="-110 -110 220 220">' +
+          '<defs><linearGradient id="spGold" x1="0" y1="0" x2=".15" y2="1">' +
+            '<stop offset="0" stop-color="#FFE6BE"/><stop offset=".42" stop-color="#FFB25C"/><stop offset="1" stop-color="#F97316"/>' +
+          '</linearGradient></defs>' +
+          '<path class="sp-spark-fill" d="' + SPARK_D + '" fill="url(#spGold)" opacity="0"/>' +
+          '<path class="sp-spark-ring" d="' + SPARK_D + '" fill="none" stroke="url(#spGold)" stroke-width="14" stroke-linejoin="round" opacity="0"/>' +
+        '</svg>' +
+      '</span>' +
+      '<div class="sp-hero" id="sp-hero">' + heroFigure() + '</div>' +
+      '<div class="sp-foot"><button class="sp-btn" id="sp-btn" type="button" data-act="sp-go">يلا نبدأ</button></div>' +
       '<audio id="sp-voice" preload="auto" playsinline>' +
         '<source src="assets/audio/nav-intro.mp3" type="audio/mpeg">' +
         '<source src="assets/audio/nav-intro.ogg" type="audio/ogg">' +
@@ -139,265 +132,194 @@
       '</div>';
   }
 
-  /* the intro choreography: door -> wordmark -> star -> NAV out of the logo */
-  function playIntro(sp) {
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var door = sp.querySelector('.sp-door');
-    var logo = sp.querySelector('.sp-logo');
-    var burst = sp.querySelector('.sp-burst');
-    var lock = sp.querySelector('.sp-lockup');
-    var mascot = document.getElementById('sp-mascot');
-    var greet = document.getElementById('sp-greet');
-    var talk = document.getElementById('sp-talk');
-    var slogan = sp.querySelector('.sp-slogan');
-    if (!door || !logo || !mascot || !lock) return Promise.resolve();
+  function anim(el, frames, opts) { if (!el || !el.animate) return null; return el.animate(frames, opts); }
+  function kill(el) { if (el && el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); }); }
 
-    function run(el, frames, opts) {
-      if (!el || !el.animate) return { finished: Promise.resolve() };
-      return el.animate(frames, opts);
+  /* the little gold bits the star throws off when it falls away */
+  function sparks(x, y, n) {
+    var sp = document.getElementById('splash');
+    if (!sp) return;
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * Math.PI * 2 + 0.4;
+      var r = 60 + ((i * 37) % 130);
+      var d = document.createElement('i');
+      d.className = 'sp-bit';
+      d.style.left = x + 'px';
+      d.style.top = y + 'px';
+      d.style.width = d.style.height = (5 + (i % 3) * 3) + 'px';
+      sp.appendChild(d);
+      var el = d;
+      var p = el.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: 'translate(' + (Math.cos(a) * r - 50) + '%,' + (Math.sin(a) * r + 90) + '%) scale(.5)', opacity: 0 }
+      ], { duration: 700 + (i % 4) * 130, delay: (i % 5) * 40, easing: 'cubic-bezier(.2,.6,.3,1)', fill: 'both' });
+      (function (node, an) { an.finished.then(function () { if (node.parentNode) node.parentNode.removeChild(node); }, function () {}); })(d, p);
     }
-    var A = function (p) { return p && p.finished ? p.finished.catch(function () {}) : Promise.resolve(); };
-
-    if (reduce) {
-      if (logo) logo.style.clipPath = 'none';
-      lock.classList.add('sp-top');
-      greet.classList.add('is-in', 'is-live');
-      talk.classList.add('is-in');
-      if (slogan) slogan.style.opacity = 1;
-      return Promise.resolve();
-    }
-
-    /* start state: nothing but the dark room */
-    mascot.style.opacity = 0;
-    greet.classList.add('sp-arming');
-
-    return A(run(door, [
-      { opacity: 0, transform: 'scale(.4)', filter: 'blur(6px)' },
-      { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)', offset: .6 },
-      { opacity: 1, transform: 'scale(1.06)', filter: 'blur(0px)' }
-    ], { duration: 620, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'both' }))
-      .then(function () {
-        return A(run(logo, [
-          { clipPath: 'inset(0 100% 0 0)', opacity: .35, transform: 'scale(.985)' },
-          { clipPath: 'inset(0 0 0 0)', opacity: 1, transform: 'none' }
-        ], { duration: 880, delay: 60, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'both' }));
-      })
-      .then(function () {
-        return A(run(burst, [
-          { opacity: 0, transform: 'scale(.2) rotate(-25deg)' },
-          { opacity: 1, transform: 'scale(1) rotate(0deg)', offset: .35 },
-          { opacity: 0, transform: 'scale(2.6) rotate(12deg)' }
-        ], { duration: 620, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
-      })
-      .then(function () {
-        /* the logo lifts to the top, NAV comes out of the star and lands */
-        lock.classList.add('sp-top');
-        var lr = logo.getBoundingClientRect();
-        var mr = mascot.getBoundingClientRect();
-        var starX = lr.left + lr.width * 0.945;
-        var starY = lr.top + lr.height * 0.13;
-        var dx = starX - (mr.left + mr.width / 2);
-        var dy = starY - (mr.top + mr.height * 0.12);
-        mascot.style.opacity = 1;
-        return A(run(mascot, [
-          { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(.14)', opacity: 0, filter: 'blur(8px) brightness(1.6)' },
-          { transform: 'translate(' + (dx * .45).toFixed(1) + 'px,' + (dy * .45).toFixed(1) + 'px) scale(.62)', opacity: 1, filter: 'blur(1px) brightness(1.1)', offset: .55 },
-          { transform: 'translate(0,0) scale(1.04)', opacity: 1, filter: 'none', offset: .86 },
-          { transform: 'none', opacity: 1, filter: 'none' }
-        ], { duration: 980, easing: 'cubic-bezier(.2,.9,.25,1.06)', fill: 'both' }));
-      })
-      .then(function () {
-        greet.classList.remove('sp-arming');
-        greet.classList.add('is-in');
-        /* he lands on his feet and throws the thumbs-up twice */
-        greet.classList.add('is-pump');
-        setTimeout(function () { greet.classList.remove('is-pump'); }, 820);
-        if (slogan) run(slogan, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
-          { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
-        return A(run(talk, [{ opacity: 0, transform: 'translateX(-14px) scale(.94)' }, { opacity: 1, transform: 'none' }],
-          { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1.1)', fill: 'both' }));
-      })
-      .then(function () {
-        greet.classList.add('is-live');
-        mascot.style.opacity = '';
-        var m = document.getElementById('sp-mascot');
-        if (m) m.style.transform = '';
-        /* then he turns to the bubble, leans in and waves the free hand */
-        setTimeout(function () {
-          if (!greet.isConnected) return;
-          greet.classList.add('is-lean', 'is-wave');
-          setTimeout(function () { greet.classList.remove('is-wave'); }, 1560);
-          setTimeout(function () { greet.classList.remove('is-lean'); }, 2400);
-        }, 260);
-      });
   }
 
-  function startGreet() {
-    var sp = document.querySelector('.splash');
-    var bub = document.getElementById('sp-bubble');
-    if (!sp || !bub) return;
-    var line = bub.querySelector('.sp-line');
+  function waveHand() {
+    var sp = document.getElementById('splash');
+    if (!sp) return;
+    setTimeout(function () {
+      sp.classList.add('is-pump');
+      setTimeout(function () { sp.classList.remove('is-pump'); }, 820);
+    }, 380);
+    setTimeout(function () {
+      sp.classList.add('is-wave');
+      setTimeout(function () { sp.classList.remove('is-wave'); }, 1560);
+    }, 1180);
+  }
+
+  function endState() {
+    var sp = document.getElementById('splash');
+    var door = document.getElementById('sp-door');
+    var spark = document.getElementById('sp-spark');
+    var hero = document.getElementById('sp-hero');
+    var logo = document.getElementById('sp-logo');
+    if (door) door.style.display = 'none';
+    if (spark) spark.style.display = 'none';
+    if (hero) { kill(hero); hero.style.opacity = '1'; hero.style.transform = 'none'; }
+    if (logo) { kill(logo); logo.style.opacity = '1'; logo.style.transform = 'none'; logo.classList.add('sp-mini'); }
+    if (sp) sp.classList.add('is-live', 'is-ready');
+    waveHand();
+  }
+
+  function playIntro() {
+    var sp = document.getElementById('splash');
+    var door = document.getElementById('sp-door');
+    var logo = document.getElementById('sp-logo');
+    var spark = document.getElementById('sp-spark');
+    var flare = document.getElementById('sp-flare');
+    var hero = document.getElementById('sp-hero');
+    if (!sp || !door || !logo || !spark || !hero) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { endState(); return; }
+    var fill = spark.querySelector('.sp-spark-fill');
+    var ring = spark.querySelector('.sp-spark-ring');
+    sp.classList.add('sp-arming');
+
+    logo.style.transform = 'translate(-382px,0px) scale(1.04)';
+    var lr = logo.getBoundingClientRect();
+    var star = { x: Math.round(lr.left + lr.width * STAR_X), y: Math.round(lr.top + lr.height * STAR_Y) };
+    logo.style.transform = '';
+
+    var base = hero.getBoundingClientRect();
+    var portal = { x: Math.round(innerWidth / 2), y: Math.round(innerHeight * 0.43) };
+    var ring1 = Math.round(Math.min(innerWidth * 0.86, 360));   /* the star fits the screen */
+    var ring2 = Math.round(Math.min(innerWidth * 1.5, 600));    /* then the camera goes in */
+    var sc1 = ring1 / 120, sc2 = ring2 / 120;
+    var dx = portal.x - star.x, dy = portal.y - star.y;
+    function heroAt(h) {
+      var s = h / base.height;
+      return 'translate(' + (portal.x - (base.left + base.width / 2)).toFixed(1) + 'px,' +
+        ((portal.y + h / 2) - base.bottom).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
+    }
+    var inside = heroAt(ring1 * 0.6);
+    var pushIn = heroAt(ring2 * 0.6);
+
+    var rays = document.getElementById('sp-rays');
+    setTimeout(function () {
+      anim(flare, [{ opacity: 0, transform: 'scale(.3)' }, { opacity: 1, transform: 'scale(1.05)', offset: .3 }, { opacity: 0, transform: 'scale(2.3)' }],
+        { duration: 900, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+      anim(rays, [{ opacity: 0, transform: 'rotate(0deg) scale(.35)' }, { opacity: .95, transform: 'rotate(6deg) scale(1)', offset: .28 },
+        { opacity: .55, transform: 'rotate(14deg) scale(1.35)', offset: .72 }, { opacity: 0, transform: 'rotate(22deg) scale(1.7)' }],
+        { duration: 1500, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+    }, 700);
+
+    setTimeout(function () {
+      anim(logo, [
+        { transform: 'translate(0px,0px) scale(.06)', opacity: 0 },
+        { transform: 'translate(0px,0px) scale(.06)', opacity: 1, offset: .1 },
+        { transform: 'translate(0px,0px) scale(1)', opacity: 1, offset: .6 },
+        { transform: 'translate(-382px,0px) scale(1.04)', opacity: 1 }
+      ], { duration: 1180, easing: 'cubic-bezier(.18,.75,.25,1)', fill: 'both' });
+      anim(door, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 40, fill: 'both' });
+    }, 820);
+
+    setTimeout(function () {
+      spark.style.left = star.x + 'px';
+      spark.style.top = star.y + 'px';
+      spark.style.opacity = '1';
+      anim(spark, [{ transform: 'translate(0,0) rotate(14deg) scale(.5)' }, { transform: 'translate(0,0) rotate(14deg) scale(1.22)', offset: .32 }, { transform: 'translate(0,0) rotate(14deg) scale(1)' }],
+        { duration: 620, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
+      anim(fill, [{ opacity: 0 }, { opacity: 1, offset: .28 }, { opacity: 1, offset: .6 }, { opacity: 0 }],
+        { duration: 900, easing: 'ease-out', fill: 'both' });
+      anim(logo, [{ opacity: 1, transform: 'translate(-382px,0px) scale(1.04)' }, { opacity: 0, transform: 'translate(-520px,0px) scale(1.12)' }],
+        { duration: 620, delay: 140, easing: 'cubic-bezier(.4,0,.7,.3)', fill: 'both' });
+    }, 1960);
+
+    setTimeout(function () {
+      anim(spark, [
+        { transform: 'translate(0px,0px) rotate(14deg) scale(1)' },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc1.toFixed(3) + ')' }
+      ], { duration: 1050, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
+      anim(ring, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 180, fill: 'both' });
+      anim(hero, [{ opacity: 0, transform: inside }, { opacity: 1, transform: inside, offset: .14 }, { opacity: 1, transform: inside }],
+        { duration: 1050, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
+    }, 2400);
+
+    /* the camera pushes in: the star grows past the frame and NAV with it */
+    setTimeout(function () {
+      anim(spark, [
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc1.toFixed(3) + ')' },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc2.toFixed(3) + ')' }
+      ], { duration: 900, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
+      anim(hero, [{ transform: inside }, { transform: pushIn }],
+        { duration: 900, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
+    }, 3300);
+
+    setTimeout(function () {
+      anim(hero, [{ transform: pushIn, opacity: 1 }, { transform: 'translate(0px,0px) scale(1)', opacity: 1 }],
+        { duration: 640, easing: 'cubic-bezier(.2,.9,.25,1.06)', fill: 'both' });
+      anim(spark, [
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc2.toFixed(3) + ')', opacity: 1 },
+        { transform: 'translate(' + (dx - 110) + 'px,' + (dy + 100) + 'px) rotate(-10deg) scale(' + (sc2 * 0.94).toFixed(3) + ')', opacity: 1, offset: .5 },
+        { transform: 'translate(' + (dx - 210) + 'px,' + (dy + 210) + 'px) rotate(-26deg) scale(' + (sc2 * 0.72).toFixed(3) + ')', opacity: 0 }
+      ], { duration: 820, easing: 'cubic-bezier(.4,0,.7,.4)', fill: 'both' });
+      anim(ring, [{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0 }], { duration: 760, fill: 'both' });
+      sparks(star.x + dx * 0.9, star.y + dy * 0.9, 14);
+    }, 4080);
+
+    setTimeout(function () {
+      kill(hero); hero.style.opacity = '1'; hero.style.transform = 'none';
+      kill(logo); logo.style.opacity = '1'; logo.style.transform = 'none'; logo.classList.add('sp-mini');
+      sp.classList.add('is-live');
+    }, 4760);
+
+    setTimeout(function () { sp.classList.add('is-ready'); }, 5300);
+    setTimeout(waveHand, 4800);
+  }
+
+  function startSplash() {
+    if (!firstRun()) { endState(); return; }
+    playIntro();
+  }
+
+  N.spEnter = function (cb) {
+    var sp = document.getElementById('splash');
     var au = document.getElementById('sp-voice');
-    var chip = document.getElementById('sp-say');
-    var mascot = sp.querySelector('.sp-mascot');
-    var greet = document.getElementById('sp-greet');
-    var idx = 0, timers = [], voice = false;
-
-    if (!firstRun()) {
-      line.textContent = GREET_BACK[0];
-      if (chip) chip.remove();
-      var lock = sp.querySelector('.sp-lockup');
-      if (lock) lock.classList.add('sp-top');
-      if (greet) greet.classList.add('is-in', 'is-live');
-      var talk0 = document.getElementById('sp-talk');
-      if (talk0) talk0.classList.add('is-in');
-      sp.classList.add('sp-done');
-      /* he still greets you on the way back in */
-      setTimeout(function () {
-        if (!greet) return;
-        greet.classList.add('is-pump');
-        setTimeout(function () { greet.classList.remove('is-pump'); }, 820);
-      }, 220);
-      setTimeout(function () {
-        if (!greet) return;
-        greet.classList.add('is-wave');
-        setTimeout(function () { greet.classList.remove('is-wave'); }, 1560);
-      }, 1050);
-      return;
+    var btn = document.getElementById('sp-btn');
+    if (!sp) { cb(); return; }
+    if (sp.dataset.entered === '1' || !firstRun() || !au) { cb(); return; }
+    sp.dataset.entered = '1';
+    sp.classList.add('is-talking');
+    if (btn) btn.classList.add('is-playing');
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      sp.classList.remove('is-talking');
+      cb();
     }
-
-    function paint(i) {
-      idx = i;
-      line.classList.remove('in');
-      void line.offsetWidth;
-      line.textContent = GREET[i];
-      line.classList.add('in');
-      if (greet && !greet.classList.contains('is-launching')) {
-        greet.classList.remove('is-nod');
-        void greet.offsetWidth;
-        greet.classList.add('is-nod');
-        setTimeout(function () { greet.classList.remove('is-nod'); }, 450);
-      }
-    }
-    function clearTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
-    function done() {
-      clearTimers();
-      if (greet) greet.classList.remove('is-talking');
-      sp.classList.add('sp-done');
-      if (mascot) {
-        mascot.classList.add('is-cheer');
-        setTimeout(function () { mascot.classList.remove('is-cheer'); }, 960);
-      }
-    }
-    function textRun() {
-      clearTimers();
-      if (greet) greet.classList.add('is-talking');
-      for (var i = 1; i < CUE_TEXT.length; i++) {
-        (function (k) { timers.push(setTimeout(function () { if (!voice) paint(k); }, CUE_TEXT[k] * 1000)); })(i);
-      }
-      timers.push(setTimeout(function () { if (!voice) done(); }, 4600));
-    }
-    function voiceRun() {
-      clearTimers();
-      voice = true;
-      sp.classList.add('sp-speaking');
-      if (greet) greet.classList.add('is-talking');
-      paint(0);
-      try { au.currentTime = 0; } catch (e) {}
-      var p = au.play();
-      if (p && p.catch) p.catch(function () {
-        if (!voice) return;                    /* stopped on purpose, or superseded */
-        voice = false; sp.classList.remove('sp-speaking');
-        if (greet) greet.classList.remove('is-talking');
-        textRun();
-      });
-    }
-    function voiceStop() {
-      voice = false;
-      sp.classList.remove('sp-speaking');
-      if (greet) greet.classList.remove('is-talking');
-      try { au.pause(); } catch (e) {}
-    }
-
-    if (au) {
-      au.addEventListener('timeupdate', function () {
-        if (!voice) return;
-        var t = au.currentTime, k = 0;
-        for (var i = 0; i < CUE_VOICE.length; i++) if (t >= CUE_VOICE[i]) k = i;
-        if (k !== idx) paint(k);
-      });
-      au.addEventListener('ended', function () {
-        voiceStop();
-        paint(GREET.length - 1);
-        done();
-      });
-    }
-
-    /* the intro first, then the voice (a browser may allow it; iOS will not
-       until a tap, and then the chip does it) */
-    playIntro(sp).then(function () {
-      timers.push(setTimeout(function () {
-        if (!au) { textRun(); return; }
-        var p = au.play();
-        if (p && p.then) {
-          p.then(function () {
-            if (voice) return;                 /* a tap already started it */
-            voice = true;
-            sp.classList.add('sp-speaking');
-            if (greet) greet.classList.add('is-talking');
-          }).catch(function () {
-            if (voice) return;                 /* a tap already started it */
-            sp.classList.add('sp-muted');
-            textRun();
-          });
-        } else { textRun(); }
-      }, 260));
-    });
-
-    if (chip) chip.addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (voice) voiceStop(); else voiceRun();
-    });
-    if (mascot) mascot.addEventListener('click', function (e) {
-      e.stopPropagation();
-      if (voice) voiceStop(); else voiceRun();
-    });
-    sp.addEventListener('click', function (e) {
-      if (e.target.closest('.sp-btn') || e.target.closest('.sp-say') || e.target.closest('.sp-mascot')) return;
-      done();
-    });
-  }
-
-  /* the «يلا نبدأ» beat: he gathers himself, hops, and the door opens as he lands */
-  N.spLaunch = function (cb) {
-    var m = document.getElementById('sp-mascot');
-    var sp = document.querySelector('.splash');
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!m || reduce) { cb(); return; }
-    if (sp) sp.classList.add('sp-launching');
-    m.classList.remove('is-cheer');
-    m.classList.add('is-launch');
-    setTimeout(cb, 470);
+    au.addEventListener('ended', finish);
+    au.addEventListener('error', finish);
+    try { au.currentTime = 0; } catch (e) {}
+    var p = au.play();
+    if (p && p.catch) p.catch(function () { finish(); });
   };
 
   N.route('/splash', function () {
-    return {
-      raw: '<div class="splash">' +
-        '<div class="sp-glow"></div>' +
-        '<div class="sp-aurora"></div>' +
-        '<div class="sp-stage"><div class="sp-lockup">' +
-        '<div class="sp-scene">' +
-          '<div class="sp-door" aria-hidden="true"></div>' +
-          spScene() +
-          '<div class="sp-burst" aria-hidden="true"></div>' +
-        '</div>' +
-        '<p class="sp-slogan">خطوتك من الدار <em>للاستقرار</em></p>' +
-        '</div></div>' +
-        spMascot() +
-        '<div class="sp-foot"><button class="sp-btn" data-act="sp-go">يلا نبدأ</button></div>' +
-        '</div>',
-      after: startGreet,
-    };
+    return { raw: splashScene(), after: startSplash };
   });
 
   N.route('/welcome', function () {

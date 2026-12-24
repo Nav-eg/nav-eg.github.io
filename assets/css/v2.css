@@ -371,49 +371,58 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
 .toast{transition:opacity var(--t) var(--e-out),transform var(--t) var(--e-spring)}
 .article h2,.article h3{color:var(--ink)}
 
-/* ============ splash: door -> wordmark -> NAV comes out ============ */
+/* ============ splash: the intro, beat for beat ============ */
 .splash{
-  position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:fixed;inset:0;z-index:9000;overflow:hidden;
   background:
-    radial-gradient(120% 58% at 86% -4%,rgba(255,106,43,.20) 0%,rgba(255,106,43,0) 62%),
-    radial-gradient(90% 52% at 8% 104%,rgba(91,33,182,.55) 0%,rgba(91,33,182,0) 70%),
-    linear-gradient(168deg,#2A1160 0%,#1B1464 46%,#120B42 100%);
-  overflow:hidden;padding:32px 24px calc(34px + var(--safe-b));
+    radial-gradient(120% 62% at 82% -6%,rgba(255,106,43,.16) 0%,rgba(255,106,43,0) 60%),
+    radial-gradient(90% 54% at 6% 104%,rgba(91,33,182,.5) 0%,rgba(91,33,182,0) 68%),
+    linear-gradient(168deg,#2A1160 0%,#1B1464 48%,#120B42 100%);
+  transition:opacity .3s ease,transform .3s ease
 }
-.sp-glow{position:absolute;top:-14%;right:-26%;width:78%;height:48%;border-radius:50%;
-  background:radial-gradient(circle,rgba(64,104,255,.5),rgba(64,104,255,0) 70%);filter:blur(16px)}
-.sp-aurora{position:absolute;left:-30%;bottom:-20%;width:120%;height:54%;border-radius:50%;
-  background:radial-gradient(circle at 50% 50%,rgba(255,120,50,.20),rgba(255,120,50,0) 68%);filter:blur(12px)}
-
-/* the lockup starts dead centre, then lifts to the top once NAV is out */
-.sp-stage{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 24px;pointer-events:none}
-.sp-lockup{position:relative;width:100%;max-width:318px;transition:transform 1s cubic-bezier(.2,.85,.25,1)}
-.sp-lockup.sp-top{transform:translateY(-23vh) scale(.6)}
-.sp-scene{position:relative;width:100%;margin:0 auto}
-.sp-logo{display:block;width:100%;line-height:0;filter:drop-shadow(0 24px 44px rgba(0,0,0,.5));clip-path:inset(0 100% 0 0)}
+.splash.sp-out{opacity:0;transform:scale(1.04)}
+.sp-bg{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(58% 36% at 50% 42%,rgba(120,70,255,.20),rgba(120,70,255,0) 72%)}
+/* the white light that blows out of the door */
+.sp-flare{position:absolute;left:50%;top:44%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.96) 0%,rgba(255,240,220,.7) 18%,rgba(255,160,80,.3) 42%,rgba(255,106,43,0) 68%)}
+/* the light rays that blow out with the wordmark */
+.sp-rays{position:absolute;left:50%;top:44%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;opacity:0;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.9) 0deg 1.1deg,rgba(255,255,255,0) 1.1deg 9deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 30%,rgba(0,0,0,0) 62%);
+  mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.6) 30%,rgba(0,0,0,0) 62%);
+  mix-blend-mode:screen;filter:blur(.5px)}
+/* gold bits thrown off by the falling star */
+.sp-bit{position:absolute;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#FFE6BE 0%,#FFB25C 55%,#F97316 100%);
+  box-shadow:0 0 10px 2px rgba(255,150,70,.55)}
+/* the door from the wordmark, alone in the middle */
+.sp-door{position:absolute;left:50%;top:44%;height:96px;width:auto;transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 16px rgba(255,130,50,.7)) drop-shadow(0 0 48px rgba(255,90,20,.35));
+  animation:spDoorBreathe 2.6s ease-in-out infinite;will-change:transform,opacity}
+@keyframes spDoorBreathe{
+  0%,100%{transform:translate(-50%,-50%) scale(1);filter:drop-shadow(0 0 14px rgba(255,130,50,.6)) drop-shadow(0 0 42px rgba(255,90,20,.3))}
+  50%{transform:translate(-50%,-50%) scale(1.055);filter:drop-shadow(0 0 26px rgba(255,150,70,.9)) drop-shadow(0 0 70px rgba(255,100,30,.5))}}
+/* the wordmark: grows out of the door, sweeps wide, ends small in the corner */
+.sp-logo{position:absolute;width:620px;height:199px;left:calc(50% - 89.2px);top:calc(44% - 124.7px);
+  transform-origin:14.38% 62.67%;opacity:0;will-change:transform,opacity;pointer-events:none}
 .sp-logo img{display:block;width:100%;height:auto}
-/* the orange door inside the wordmark, lit before the logo draws */
-.sp-door{position:absolute;left:9.4%;top:26.4%;width:10%;height:72.5%;border-radius:3px;background:#FF6A2B;opacity:0;
-  box-shadow:0 0 34px 12px rgba(255,150,70,.75),0 0 90px 34px rgba(255,106,43,.35)}
-/* the star that bursts out of the wordmark */
-.sp-burst{position:absolute;right:-6%;top:-30%;width:30%;aspect-ratio:1;opacity:0;pointer-events:none;
-  background:radial-gradient(circle at 50% 50%,#FFFFFF 0%,#FFEBD6 18%,#FFB271 34%,rgba(255,138,60,.35) 52%,rgba(255,106,43,0) 70%)}
-.sp-slogan{position:absolute;top:100%;left:0;right:0;margin:18px 0 0;color:#fff;font-size:clamp(17px,4.6vw,21px);line-height:1.45;font-weight:700;text-align:center;opacity:0}
-.sp-slogan em{font-style:normal;color:var(--orange-3)}
-
-/* NAV itself, standing in the lower half */
-.sp-greet{position:absolute;left:0;right:0;bottom:calc(196px + var(--safe-b));z-index:3;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 18px;direction:ltr}
-.sp-greet.sp-arming .sp-mascot{opacity:0}
-.sp-mascot{position:relative;flex:0 0 auto;height:clamp(160px,30vh,262px);aspect-ratio:498 / 840;cursor:pointer;transform-origin:50% 12%}
-.sp-figure{position:relative;width:100%;height:100%;transform-origin:50% 100%;animation:spIdle 3.8s ease-in-out infinite;animation-play-state:paused}
-.sp-greet.is-live .sp-figure{animation-play-state:running}
+.sp-logo.sp-mini{width:88px;height:28.2px;left:calc(18px + env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));transform:none;opacity:1}
+/* the star at the end of the wordmark: it flashes, then it is the portal */
+.sp-spark{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;opacity:0;
+  transform:rotate(14deg);transform-origin:50% 50%;overflow:visible;pointer-events:none;will-change:transform,opacity}
+.sp-spark svg{display:block;width:100%;height:100%;overflow:visible}
+/* NAV himself */
+.sp-hero{position:absolute;left:0;right:0;bottom:calc(118px + var(--safe-b));height:clamp(300px,56vh,480px);
+  display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 100%;opacity:0;will-change:transform,opacity}
+.sp-figure{position:relative;height:100%;aspect-ratio:498 / 840;transform-origin:50% 100%;
+  animation:spIdle 3.8s ease-in-out infinite;animation-play-state:paused}
+.splash.is-live .sp-figure{animation-play-state:running}
+.sp-puppet{position:absolute;inset:0;transform-origin:50% 96%;will-change:transform}
 .sp-body-w{display:block;width:100%;height:100%}
 .sp-body{display:block;width:100%;height:100%;filter:drop-shadow(0 26px 34px rgba(0,0,0,.55))}
-/* NAV is built as a puppet: the free hand is its own layer so it can move */
-.sp-puppet{position:absolute;inset:0;transform-origin:50% 96%;will-change:transform}
 .sp-hand-w{position:absolute;left:4.02%;top:27.62%;width:38.55%;height:27.38%;pointer-events:none}
 .sp-hand{display:block;width:100%;height:100%;transform-origin:41.7% 95.6%;will-change:transform}
-/* the LED visor: a mouth that moves with the voice, and a blink */
 .sp-face{position:absolute;inset:0;pointer-events:none}
 .sp-lips{position:absolute;left:59.9%;top:29.4%;width:16.5%;height:4.8%;transform:translate(-50%,-50%);opacity:0;
   background:radial-gradient(50% 50% at 50% 50%,#07060F 0%,#07060F 54%,rgba(7,6,15,0) 80%);transition:opacity .14s linear}
@@ -421,85 +430,42 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
   transform:translate(-50%,-50%) scaleY(.3);transform-origin:50% 50%;border-radius:99px;
   background:linear-gradient(180deg,#EAF6FF,#8CCBFF 42%,#3A86E8);
   box-shadow:0 0 7px 2px rgba(96,176,255,.62),0 0 20px 8px rgba(70,130,255,.34)}
-.sp-greet.is-talking .sp-lips{opacity:1}
-.sp-greet.is-talking .sp-mouth{opacity:1;animation:spMouth .19s steps(2,end) infinite alternate}
+.splash.is-talking .sp-lips{opacity:1}
+.splash.is-talking .sp-mouth{opacity:1;animation:spMouth .19s steps(2,end) infinite alternate}
 @keyframes spMouth{from{transform:translate(-50%,-50%) scaleY(.26) scaleX(.9)}to{transform:translate(-50%,-50%) scaleY(1) scaleX(1.02)}}
 .sp-lid{position:absolute;left:40.5%;top:21.4%;width:36.5%;height:8.6%;border-radius:46% 46% 42% 42%;
   background:#05050F;filter:blur(2.4px);opacity:0;animation:spBlink 5.6s linear infinite}
 @keyframes spBlink{0%,88.4%{opacity:0}89.2%,92%{opacity:.96}92.8%,100%{opacity:0}}
-.sp-greet.sp-arming .sp-lid{animation:none;opacity:0}
-.sp-halo{position:absolute;left:50%;top:36%;width:168%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-  background:radial-gradient(circle,rgba(255,146,70,.42),rgba(255,146,70,0) 64%);filter:blur(10px);pointer-events:none}
-.sp-shadow{position:absolute;left:10%;right:10%;bottom:-8px;height:13px;border-radius:50%;
-  background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.6),rgba(0,0,0,0) 72%);animation:spShadow 3.8s ease-in-out infinite}
+.splash.sp-arming .sp-lid{animation:none;opacity:0}
 @keyframes spIdle{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-8px) rotate(1.3deg)}}
-@keyframes spShadow{0%,100%{transform:scale(1);opacity:.6}50%{transform:scale(.88);opacity:.38}}
-.sp-greet.is-talking .sp-figure{animation-duration:1.6s}
-.sp-greet.is-talking .sp-puppet{animation:spTalk .44s ease-in-out infinite}
+.splash.is-talking .sp-figure{animation-duration:1.6s}
+.splash.is-talking .sp-puppet{animation:spTalk .44s ease-in-out infinite}
 @keyframes spTalk{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.016) translateY(-1px)}}
-/* gestures: thumbs-up pump on landing, wave at the bubble, nod on each line */
-.sp-greet.is-pump .sp-hand{animation:spPump .8s cubic-bezier(.3,.9,.3,1) 1}
+/* gestures: the thumbs-up on landing, the wave, the nod */
+.splash.is-pump .sp-hand{animation:spPump .8s cubic-bezier(.3,.9,.3,1) 1}
 @keyframes spPump{0%{transform:none}18%{transform:rotate(-9deg) scale(1.06)}42%{transform:rotate(7deg) scale(1.02)}64%{transform:rotate(-6deg) scale(1.05)}100%{transform:none}}
-.sp-greet.is-wave .sp-hand{animation:spWave 1.5s ease-in-out 1}
+.splash.is-wave .sp-hand{animation:spWave 1.5s ease-in-out 1}
 @keyframes spWave{0%{transform:none}14%{transform:rotate(-15deg)}32%{transform:rotate(12deg)}50%{transform:rotate(-13deg)}68%{transform:rotate(9deg)}84%{transform:rotate(-4deg)}100%{transform:none}}
-.sp-greet.is-lean .sp-puppet{animation:spLean 2.2s cubic-bezier(.3,.8,.3,1) 1 both}
-@keyframes spLean{0%{transform:none}38%{transform:rotate(3.4deg) translate(4px,1px)}72%{transform:rotate(2.2deg) translate(3px,0)}100%{transform:none}}
-.sp-greet.is-nod .sp-puppet{animation:spNod .44s ease-in-out 1}
+.splash.is-nod .sp-puppet{animation:spNod .44s ease-in-out 1}
 @keyframes spNod{0%,100%{transform:none}38%{transform:translateY(4px) rotate(1.3deg)}}
-.sp-mascot.is-cheer .sp-figure{animation:spCheer .94s cubic-bezier(.2,.9,.25,1.1)}
-@keyframes spCheer{0%{transform:none}14%{transform:translateY(7px) scale(1.05,.92)}44%{transform:translateY(-24px) scale(.98,1.05) rotate(-2.5deg)}72%{transform:translateY(2px) scale(1.04,.96)}100%{transform:none}}
-.sp-mascot.is-cheer .sp-hand{animation:spPunch .94s cubic-bezier(.2,.9,.25,1.1) 1 both}
-/* the «يلا نبدأ» beat */
-.sp-mascot.is-launch .sp-puppet{animation:spLaunch .6s cubic-bezier(.3,.9,.25,1.05) 1 both}
-@keyframes spLaunch{0%{transform:none}18%{transform:translateY(10px) scale(1.06,.9)}50%{transform:translateY(-34px) scale(.96,1.07) rotate(-4deg)}74%{transform:translateY(3px) scale(1.06,.92) rotate(1.5deg)}100%{transform:none}}
-.sp-mascot.is-launch .sp-hand{animation:spPunch .6s cubic-bezier(.3,.9,.25,1.05) 1 both}
-@keyframes spPunch{0%{transform:none}18%{transform:rotate(11deg) scale(.94)}48%{transform:rotate(-17deg) scale(1.15)}100%{transform:none}}
-.sp-mascot.is-launch .sp-shadow{animation:spShadowJump .6s ease-in-out 1}
-@keyframes spShadowJump{0%{transform:scale(1);opacity:.6}48%{transform:scale(.58);opacity:.24}100%{transform:scale(1);opacity:.6}}
-.splash.sp-launching .sp-talk,.splash.sp-launching .sp-foot,.splash.sp-launching .sp-slogan{opacity:0;transition:opacity .22s ease}
-
-/* the speech bubble sits at NAV's head */
-.sp-talk{display:flex;flex-direction:column;align-items:flex-start;gap:10px;flex:0 1 auto;max-width:206px;margin-bottom:calc(clamp(160px,30vh,262px) * .54);opacity:0}
-.sp-greet.is-in .sp-talk{opacity:1}
-.sp-bubble{position:relative;align-self:stretch;background:#fff;color:var(--ink);border-radius:20px 20px 20px 7px;padding:12px 15px;
-  direction:rtl;text-align:right;box-shadow:0 22px 40px -22px rgba(0,0,0,.8),0 2px 0 rgba(255,255,255,.6) inset}
-.sp-bubble::before{content:"";position:absolute;left:-6px;bottom:14px;width:15px;height:15px;background:#fff;border-radius:0 0 0 6px;transform:rotate(45deg)}
-.sp-bubble p{margin:0;font-size:15px;line-height:1.62;font-weight:600}
-.sp-bubble p.in{animation:spLine .42s var(--e-out) both}
-@keyframes spLine{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.sp-say{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
-  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:12px;font-weight:700;
-  transition:transform var(--t-fast) var(--e-spring),background var(--t) var(--e-out),border-color var(--t) var(--e-out)}
-.sp-say svg{width:15px;height:15px;flex:0 0 auto}
-.sp-say:active{transform:scale(.95)}
-.sp-muted .sp-say{animation:spSayPulse 2.2s ease-in-out infinite}
-@keyframes spSayPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,146,92,0)}50%{box-shadow:0 0 0 7px rgba(255,146,92,.30)}}
-.sp-speaking .sp-say{background:rgba(255,106,43,.28);border-color:rgba(255,106,43,.7)}
-.sp-mascot:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:6px;border-radius:16px}
-
-.sp-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 24px calc(9vh + var(--safe-b))}
+/* the button */
+.sp-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 24px calc(34px + var(--safe-b));z-index:5}
 .sp-btn{
   opacity:0;pointer-events:none;transform:translateY(14px) scale(.96);
   transition:opacity .5s var(--e-out),transform .5s var(--e-spring),box-shadow var(--t) var(--e-out);
   background:linear-gradient(160deg,var(--orange-3),var(--orange));color:#fff;
-  font-weight:700;font-size:16.5px;letter-spacing:.01em;
-  border-radius:999px;padding:17px 58px;
+  font-weight:700;font-size:16.5px;letter-spacing:.01em;border-radius:999px;padding:17px 58px;
   box-shadow:0 20px 36px -18px rgba(242,89,27,.95),inset 0 1px 0 rgba(255,255,255,.5)
 }
-.splash.sp-done .sp-btn{opacity:1;pointer-events:auto;transform:none}
+.splash.is-ready .sp-btn{opacity:1;pointer-events:auto;transform:none}
 .sp-btn:active{transform:scale(.96);box-shadow:0 12px 24px -16px rgba(242,89,27,.9),inset 0 1px 0 rgba(255,255,255,.5)}
-.door-flash{position:fixed;inset:0;z-index:10001;background:var(--orange);pointer-events:none}
-.splash.zooming .sp-foot,.splash.zooming .sp-glow,.splash.zooming .sp-slogan{opacity:0;transition:opacity .3s ease}
+.sp-btn.is-playing{background:linear-gradient(160deg,#FFB067,#FF8A3D);box-shadow:0 0 0 0 rgba(255,140,60,.6);animation:spPlay 1.6s ease-out infinite}
+@keyframes spPlay{0%{box-shadow:0 0 0 0 rgba(255,140,60,.55)}70%{box-shadow:0 0 0 16px rgba(255,140,60,0)}100%{box-shadow:0 0 0 0 rgba(255,140,60,0)}}
 @media (max-height:700px){
-  .sp-lockup{max-width:268px}
-  .sp-lockup.sp-top{transform:translateY(-24vh) scale(.62)}
-  .sp-mascot{height:clamp(132px,25vh,180px)}
-  .sp-talk{max-width:172px;margin-bottom:calc(clamp(132px,25vh,180px) * .52)}
-  .sp-bubble{padding:10px 12px;border-radius:18px 18px 18px 7px}
-  .sp-bubble p{font-size:13px;line-height:1.55}
-  .sp-say{height:29px;font-size:11px;padding:0 10px}
-  .sp-btn{padding:14px 46px;font-size:15.5px}
-  .sp-greet{bottom:calc(138px + var(--safe-b))}
+  .sp-logo{width:520px;height:167px;left:calc(50% - 74.8px);top:calc(44% - 104.6px)}
+  .sp-door{height:84px}
+  .sp-hero{height:clamp(230px,46vh,340px);bottom:calc(96px + var(--safe-b))}
+  .sp-btn{padding:15px 48px;font-size:15.5px}
 }
 
 /* ============ desktop frame ============ */

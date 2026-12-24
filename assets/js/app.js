@@ -198,43 +198,6 @@
 
 
   /* ---------------- camera push through the logo door ---------------- */
-  var spGoing = false;
-  function zoomThroughDoor(dest) {
-    var stage = document.querySelector('.sp-stage');
-    var logo = document.querySelector('.sp-logo img');
-    if (!stage || !logo) { location.replace(dest); return; }
-    /* the orange door inside the wordmark, measured off the art: 14.37% across,
-       62.38% down, 9.58% wide and 74.28% tall of the logo box */
-    var sr = logo.getBoundingClientRect();
-    var doorCx = sr.left + sr.width * 0.1438;
-    var doorCy = sr.top + sr.height * 0.6267;
-    var doorW = sr.width * 0.0996, doorH = sr.height * 0.7247;
-    var vw = window.innerWidth, vh = window.innerHeight;
-    var scale = Math.max(vw / doorW, vh / doorH) * 1.35;
-    var st = stage.getBoundingClientRect();
-    stage.style.transformOrigin =
-      (((doorCx - st.left) / st.width) * 100).toFixed(2) + '% ' +
-      (((doorCy - st.top) / st.height) * 100).toFixed(2) + '%';
-    var dx = vw / 2 - doorCx, dy = vh / 2 - doorCy;
-    var sp = document.querySelector('.splash');
-    if (sp) sp.classList.add('zooming');
-    stage.animate([
-      { transform: 'translate(0px,0px) scale(1)', offset: 0 },
-      { transform: 'translate(' + (dx * 0.06).toFixed(1) + 'px,' + (dy * 0.06).toFixed(1) + 'px) scale(1.5)', offset: 0.18 },
-      { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + scale.toFixed(2) + ')', offset: 1 }
-    ], { duration: 950, easing: 'cubic-bezier(.5,0,.85,.4)', fill: 'forwards' });
-    setTimeout(function () { location.replace(dest); doorFlash(); }, 880);
-  }
-
-  function doorFlash() {
-    var o = document.createElement('div');
-    o.className = 'door-flash';
-    document.body.appendChild(o);
-    var a = o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-out', fill: 'forwards' });
-    var kill = function () { if (o.parentNode) o.parentNode.removeChild(o); };
-    if (a.finished) a.finished.then(kill, kill); else setTimeout(kill, 340);
-  }
-
   /* ---------------- actions ---------------- */
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]');
@@ -264,15 +227,17 @@
       return;
     }
     if (act === 'sp-go') {
-      if (spGoing) return;
-      spGoing = true;
-      S.flags.splashSeen = true; save();
+      /* the splash plays his narration on the tap, then hands over to the app */
       var dest = S.profile ? '#/home' : '#/welcome';
-      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) { location.replace(dest); return; }
-      var launch = window.__NAV && window.__NAV.spLaunch;
-      if (launch) launch(function () { zoomThroughDoor(dest); });
-      else zoomThroughDoor(dest);
+      var enter = function () {
+        S.flags.splashSeen = true; save();
+        var sp = document.querySelector('.splash');
+        if (!sp) { location.replace(dest); return; }
+        sp.classList.add('sp-out');
+        setTimeout(function () { location.replace(dest); }, 300);
+      };
+      var gate = window.__NAV && window.__NAV.spEnter;
+      if (gate) gate(enter); else enter();
       return;
     }
     if (act === 'install') { doInstall(); return; }
