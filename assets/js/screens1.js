@@ -78,7 +78,36 @@
      the portal -> the camera pushes in and NAV is standing inside the star ->
      he steps out, the star falls away, the logo shrinks to the corner ->
      he blinks, waves and sways.  Silent: the narration waits for the tap. */
-  var SPARK_D = 'M0,-100 C8,-30 30,-8 100,0 C30,8 8,30 0,100 C-8,30 -30,8 -100,0 C-30,-8 -8,-30 0,-100Z';
+  /* The portal's outline. 'sparkle' is the four-point sparkle from NAV's own
+     logo; 'star5' is the classic five-point star from the reference video.
+     One step to swap: change PORTAL below, or open the app with ?portal=star5. */
+  var SHAPES = {
+    sparkle: 'M0,-100 C8,-30 30,-8 100,0 C30,8 8,30 0,100 C-8,30 -30,8 -100,0 C-30,-8 -8,-30 0,-100Z',
+    star5: 'M0,-100 L22.45,-30.9 L95.1,-30.9 L36.33,11.8 L58.8,80.9 L0,38.2 L-58.8,80.9 L-36.33,11.8 L-95.1,-30.9 L-22.45,-30.9Z'
+  };
+  /* how tall NAV stands inside the portal, as a share of its 120px box */
+  var FILL = { sparkle: 1.18, star5: 1.22 };
+  function qp(k) {
+    try { var m = new RegExp('[?&]' + k + '=([^&]+)').exec(location.search); return m ? decodeURIComponent(m[1]) : null; }
+    catch (e) { return null; }
+  }
+  var PORTAL_SAVED = null;
+  try { PORTAL_SAVED = localStorage.getItem('nav.portal'); } catch (e) {}
+  var PORTAL = SHAPES[qp('portal')] ? qp('portal') : (SHAPES[PORTAL_SAVED] ? PORTAL_SAVED : 'sparkle');
+  var FILL_V = parseFloat(qp('fill'));
+  function shapeD() { return SHAPES[PORTAL] || SHAPES.sparkle; }
+  /* one step to swap the portal for good: N.setPortal('star5') */
+  function setPortal(v) {
+    if (!SHAPES[v]) return PORTAL;
+    PORTAL = v;
+    try { localStorage.setItem('nav.portal', v); } catch (e) {}
+    return PORTAL;
+  }
+  function fillV() { return (FILL_V > 0.3 && FILL_V < 1.5) ? FILL_V : (FILL[PORTAL] || 0.88); }
+  /* the same outline in the portal's own 120px space, for the crop */
+  function clipD() {
+    return shapeD().replace(/-?\d+(?:\.\d+)?/g, function (m) { return (parseFloat(m) * (120 / 220) + 60).toFixed(2); });
+  }
   var DOOR_X = 0.1438, DOOR_Y = 0.6267;
   var STAR_X = 0.929, STAR_Y = 0.228;
 
@@ -89,8 +118,8 @@
     } catch (e) { return true; }
   }
 
-  function heroFigure() {
-    return '<div class="sp-figure" id="sp-figure"><div class="sp-puppet" id="sp-puppet">' +
+  function figureInner() {
+    return '<div class="sp-puppet">' +
       '<picture class="sp-body-w">' +
         '<source type="image/webp" srcset="assets/img/mascot-body-320.webp 190w, assets/img/mascot-body-560.webp 332w, assets/img/mascot-body-840.webp 498w" sizes="52vh">' +
         '<img class="sp-body" src="assets/img/mascot-body-320.png" width="498" height="840" alt="ناف" decoding="async" ' +
@@ -101,8 +130,11 @@
         '<img class="sp-hand" id="sp-hand" src="assets/img/mascot-hand.png" width="192" height="230" alt="" aria-hidden="true" decoding="async">' +
       '</picture>' +
       '<span class="sp-face" aria-hidden="true"><i class="sp-lips"></i><i class="sp-mouth"></i><i class="sp-lid"></i></span>' +
-    '</div></div>';
+    '</div>';
   }
+  function heroFigure() { return '<div class="sp-figure" id="sp-figure">' + figureInner() + '</div>'; }
+  /* the same NAV, standing inside the portal, cropped by the star's edge */
+  function portalFigure() { return '<div class="sp-pfig" id="sp-pfig">' + figureInner() + '</div>'; }
 
   function splashScene() {
     return '<div class="splash" id="splash">' +
@@ -114,15 +146,18 @@
           'sizes="620px" srcset="assets/icons/logo-splash-420.png 420w, assets/icons/logo-splash-840.png 840w, assets/icons/logo-splash-1260.png 1260w, assets/icons/logo-splash-1680.png 1680w">' +
       '</picture>' +
       '<img class="sp-door" id="sp-door" src="assets/img/door-192.png" width="83" height="192" alt="" aria-hidden="true" decoding="async">' +
-      '<span class="sp-spark" id="sp-spark" aria-hidden="true">' +
-        '<svg viewBox="-110 -110 220 220">' +
+      '<div class="sp-spark" id="sp-spark" aria-hidden="true">' +
+        '<svg class="sp-spark-svg" viewBox="-110 -110 220 220">' +
           '<defs><linearGradient id="spGold" x1="0" y1="0" x2=".15" y2="1">' +
             '<stop offset="0" stop-color="#FFE6BE"/><stop offset=".42" stop-color="#FFB25C"/><stop offset="1" stop-color="#F97316"/>' +
           '</linearGradient></defs>' +
-          '<path class="sp-spark-fill" d="' + SPARK_D + '" fill="url(#spGold)" opacity="0"/>' +
-          '<path class="sp-spark-ring" d="' + SPARK_D + '" fill="none" stroke="url(#spGold)" stroke-width="14" stroke-linejoin="round" opacity="0"/>' +
+          '<path class="sp-spark-fill" d="' + shapeD() + '" fill="url(#spGold)" opacity="0"/>' +
         '</svg>' +
-      '</span>' +
+        '<div class="sp-window" id="sp-window">' + portalFigure() + '</div>' +
+        '<svg class="sp-spark-svg" viewBox="-110 -110 220 220">' +
+          '<path class="sp-spark-ring" d="' + shapeD() + '" fill="none" stroke="url(#spGold)" stroke-width="14" stroke-linejoin="round" opacity="0"/>' +
+        '</svg>' +
+      '</div>' +
       '<div class="sp-hero" id="sp-hero">' + heroFigure() + '</div>' +
       '<div class="sp-foot"><button class="sp-btn" id="sp-btn" type="button" data-act="sp-go">يلا نبدأ</button></div>' +
       '<audio id="sp-voice" preload="auto" playsinline>' +
@@ -196,17 +231,32 @@
     if (reduce) { endState(); return; }
     var fill = spark.querySelector('.sp-spark-fill');
     var ring = spark.querySelector('.sp-spark-ring');
+    var win = document.getElementById('sp-window');
+    var pfig = document.getElementById('sp-pfig');
+    var fig = document.getElementById('sp-figure');
     sp.classList.add('sp-arming');
+
+    /* the window is the star's own outline: NAV inside it is cropped by it */
+    var F = fillV();
+    if (win) {
+      var cd = 'path("' + clipD() + '")';
+      win.style.webkitClipPath = cd;
+      win.style.clipPath = cd;
+    }
+    if (pfig) {
+      pfig.style.height = (F * 120).toFixed(2) + 'px';
+      pfig.style.width = (F * 120 * 498 / 840).toFixed(2) + 'px';
+    }
 
     logo.style.transform = 'translate(-382px,0px) scale(1.04)';
     var lr = logo.getBoundingClientRect();
     var star = { x: Math.round(lr.left + lr.width * STAR_X), y: Math.round(lr.top + lr.height * STAR_Y) };
     logo.style.transform = '';
 
-    var base = hero.getBoundingClientRect();
+    var base = (fig || hero).getBoundingClientRect();
     var portal = { x: Math.round(innerWidth / 2), y: Math.round(innerHeight * 0.43) };
     var ring1 = Math.round(Math.min(innerWidth * 0.86, 360));   /* the star fits the screen */
-    var ring2 = Math.round(Math.min(innerWidth * 1.5, 600));    /* then the camera goes in */
+    var ring2 = Math.round(Math.min(innerWidth * 1.25, 520));   /* then the camera goes in */
     var sc1 = ring1 / 120, sc2 = ring2 / 120;
     var dx = portal.x - star.x, dy = portal.y - star.y;
     function heroAt(h) {
@@ -214,8 +264,8 @@
       return 'translate(' + (portal.x - (base.left + base.width / 2)).toFixed(1) + 'px,' +
         ((portal.y + h / 2) - base.bottom).toFixed(1) + 'px) scale(' + s.toFixed(3) + ')';
     }
-    var inside = heroAt(ring1 * 0.6);
-    var pushIn = heroAt(ring2 * 0.6);
+    var inside = heroAt(ring1 * F);
+    var pushIn = heroAt(ring2 * F);
 
     var rays = document.getElementById('sp-rays');
     setTimeout(function () {
@@ -254,8 +304,9 @@
         { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc1.toFixed(3) + ')' }
       ], { duration: 1050, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
       anim(ring, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 180, fill: 'both' });
-      anim(hero, [{ opacity: 0, transform: inside }, { opacity: 1, transform: inside, offset: .14 }, { opacity: 1, transform: inside }],
-        { duration: 1050, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
+      anim(win, [{ opacity: 0 }, { opacity: 1 }], { duration: 460, delay: 200, fill: 'both' });
+      hero.style.transform = inside;
+      hero.style.opacity = '0';
     }, 2400);
 
     /* the camera pushes in: the star grows past the frame and NAV with it */
@@ -264,11 +315,11 @@
         { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc1.toFixed(3) + ')' },
         { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(14deg) scale(' + sc2.toFixed(3) + ')' }
       ], { duration: 900, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
-      anim(hero, [{ transform: inside }, { transform: pushIn }],
-        { duration: 900, easing: 'cubic-bezier(.3,.72,.2,1)', fill: 'both' });
+      hero.style.transform = pushIn;
     }, 3300);
 
     setTimeout(function () {
+      if (win) win.style.display = 'none';   /* he is out of the portal now */
       anim(hero, [{ transform: pushIn, opacity: 1 }, { transform: 'translate(0px,0px) scale(1)', opacity: 1 }],
         { duration: 640, easing: 'cubic-bezier(.2,.9,.25,1.06)', fill: 'both' });
       anim(spark, [
@@ -294,6 +345,8 @@
     if (!firstRun()) { endState(); return; }
     playIntro();
   }
+
+  N.setPortal = setPortal;
 
   N.spEnter = function (cb) {
     var sp = document.getElementById('splash');
