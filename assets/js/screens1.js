@@ -81,9 +81,10 @@
       '</picture>';
   }
 
-  /* first open: the logo draws in, NAV rises in, then talks the user through
-     the app. The bubble text is the source of truth (reads the same with the
-     sound off); the voice clip is the same script, timed to the same lines. */
+  /* first open: the door lights up, the wordmark draws in dead centre, the
+     star bursts, NAV comes out of the logo and talks the user through the app.
+     The bubble text is the source of truth (reads the same with sound off);
+     the voice clip is the same script, timed to the same lines. */
   var GREET = [
     'أهلاً بيك! أنا ناف.',
     'وهكون معاك خطوة بخطوة.',
@@ -102,15 +103,18 @@
     } catch (e) { return true; }
   }
 
-  function spGreeter() {
-    return '<div class="sp-greet">' +
-      '<div class="sp-mascot" role="button" tabindex="0" aria-label="ناف — دوس تسمعه">' +
-        '<picture>' +
-          '<source type="image/webp" srcset="assets/img/mascot-320.webp 190w, assets/img/mascot-560.webp 332w, assets/img/mascot-840.webp 498w" sizes="120px">' +
-          '<img src="assets/img/mascot-560.png" width="332" height="560" alt="ناف" decoding="async">' +
-        '</picture>' +
+  function spMascot() {
+    return '<div class="sp-greet" id="sp-greet">' +
+      '<div class="sp-mascot" id="sp-mascot" role="button" tabindex="0" aria-label="ناف — دوس تسمعه">' +
+        '<span class="sp-halo" aria-hidden="true"></span>' +
+        '<div class="sp-figure" id="sp-figure">' +
+          '<img class="sp-body" src="assets/img/mascot-840.png" width="498" height="840" alt="ناف" decoding="async" ' +
+            'srcset="assets/img/mascot-320.png 190w, assets/img/mascot-560.png 332w, assets/img/mascot-840.png 498w" ' +
+            'sizes="(max-height:700px) 120px, 230px">' +
+        '</div>' +
+        '<span class="sp-shadow" aria-hidden="true"></span>' +
       '</div>' +
-      '<div class="sp-talk">' +
+      '<div class="sp-talk" id="sp-talk">' +
         '<div class="sp-bubble" id="sp-bubble" aria-live="polite"><p class="sp-line in">' + GREET[0] + '</p></div>' +
         '<button class="sp-say" id="sp-say" type="button" aria-label="اسمع ناف">' +
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h3l5 4V5L7 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>' +
@@ -124,6 +128,89 @@
       '</div>';
   }
 
+  /* the intro choreography: door -> wordmark -> star -> NAV out of the logo */
+  function playIntro(sp) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var door = sp.querySelector('.sp-door');
+    var logo = sp.querySelector('.sp-logo');
+    var burst = sp.querySelector('.sp-burst');
+    var lock = sp.querySelector('.sp-lockup');
+    var mascot = document.getElementById('sp-mascot');
+    var greet = document.getElementById('sp-greet');
+    var talk = document.getElementById('sp-talk');
+    var slogan = sp.querySelector('.sp-slogan');
+    if (!door || !logo || !mascot || !lock) return Promise.resolve();
+
+    function run(el, frames, opts) {
+      if (!el || !el.animate) return { finished: Promise.resolve() };
+      return el.animate(frames, opts);
+    }
+    var A = function (p) { return p && p.finished ? p.finished.catch(function () {}) : Promise.resolve(); };
+
+    if (reduce) {
+      if (logo) logo.style.clipPath = 'none';
+      lock.classList.add('sp-top');
+      greet.classList.add('is-in', 'is-live');
+      talk.classList.add('is-in');
+      if (slogan) slogan.style.opacity = 1;
+      return Promise.resolve();
+    }
+
+    /* start state: nothing but the dark room */
+    mascot.style.opacity = 0;
+    greet.classList.add('sp-arming');
+
+    return A(run(door, [
+      { opacity: 0, transform: 'scale(.4)', filter: 'blur(6px)' },
+      { opacity: 1, transform: 'scale(1)', filter: 'blur(0px)', offset: .6 },
+      { opacity: 1, transform: 'scale(1.06)', filter: 'blur(0px)' }
+    ], { duration: 620, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'both' }))
+      .then(function () {
+        return A(run(logo, [
+          { clipPath: 'inset(0 100% 0 0)', opacity: .35, transform: 'scale(.985)' },
+          { clipPath: 'inset(0 0 0 0)', opacity: 1, transform: 'none' }
+        ], { duration: 880, delay: 60, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'both' }));
+      })
+      .then(function () {
+        return A(run(burst, [
+          { opacity: 0, transform: 'scale(.2) rotate(-25deg)' },
+          { opacity: 1, transform: 'scale(1) rotate(0deg)', offset: .35 },
+          { opacity: 0, transform: 'scale(2.6) rotate(12deg)' }
+        ], { duration: 620, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' }));
+      })
+      .then(function () {
+        /* the logo lifts to the top, NAV comes out of the star and lands */
+        lock.classList.add('sp-top');
+        var lr = logo.getBoundingClientRect();
+        var mr = mascot.getBoundingClientRect();
+        var starX = lr.left + lr.width * 0.945;
+        var starY = lr.top + lr.height * 0.13;
+        var dx = starX - (mr.left + mr.width / 2);
+        var dy = starY - (mr.top + mr.height * 0.12);
+        mascot.style.opacity = 1;
+        return A(run(mascot, [
+          { transform: 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(.14)', opacity: 0, filter: 'blur(8px) brightness(1.6)' },
+          { transform: 'translate(' + (dx * .45).toFixed(1) + 'px,' + (dy * .45).toFixed(1) + 'px) scale(.62)', opacity: 1, filter: 'blur(1px) brightness(1.1)', offset: .55 },
+          { transform: 'translate(0,0) scale(1.04)', opacity: 1, filter: 'none', offset: .86 },
+          { transform: 'none', opacity: 1, filter: 'none' }
+        ], { duration: 980, easing: 'cubic-bezier(.2,.9,.25,1.06)', fill: 'both' }));
+      })
+      .then(function () {
+        greet.classList.remove('sp-arming');
+        greet.classList.add('is-in');
+        if (slogan) run(slogan, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
+        return A(run(talk, [{ opacity: 0, transform: 'translateX(-14px) scale(.94)' }, { opacity: 1, transform: 'none' }],
+          { duration: 520, easing: 'cubic-bezier(.2,.9,.25,1.1)', fill: 'both' }));
+      })
+      .then(function () {
+        greet.classList.add('is-live');
+        mascot.style.opacity = '';
+        var m = document.getElementById('sp-mascot');
+        if (m) m.style.transform = '';
+      });
+  }
+
   function startGreet() {
     var sp = document.querySelector('.splash');
     var bub = document.getElementById('sp-bubble');
@@ -132,11 +219,17 @@
     var au = document.getElementById('sp-voice');
     var chip = document.getElementById('sp-say');
     var mascot = sp.querySelector('.sp-mascot');
+    var greet = document.getElementById('sp-greet');
     var idx = 0, timers = [], voice = false;
 
     if (!firstRun()) {
       line.textContent = GREET_BACK[0];
       if (chip) chip.remove();
+      var lock = sp.querySelector('.sp-lockup');
+      if (lock) lock.classList.add('sp-top');
+      if (greet) greet.classList.add('is-in', 'is-live');
+      var talk0 = document.getElementById('sp-talk');
+      if (talk0) talk0.classList.add('is-in');
       sp.classList.add('sp-done');
       return;
     }
@@ -149,9 +242,18 @@
       line.classList.add('in');
     }
     function clearTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
-    function done() { clearTimers(); sp.classList.add('sp-done'); }
+    function done() {
+      clearTimers();
+      if (greet) greet.classList.remove('is-talking');
+      sp.classList.add('sp-done');
+      if (mascot) {
+        mascot.classList.add('is-cheer');
+        setTimeout(function () { mascot.classList.remove('is-cheer'); }, 900);
+      }
+    }
     function textRun() {
       clearTimers();
+      if (greet) greet.classList.add('is-talking');
       for (var i = 1; i < CUE_TEXT.length; i++) {
         (function (k) { timers.push(setTimeout(function () { if (!voice) paint(k); }, CUE_TEXT[k] * 1000)); })(i);
       }
@@ -161,14 +263,21 @@
       clearTimers();
       voice = true;
       sp.classList.add('sp-speaking');
+      if (greet) greet.classList.add('is-talking');
       paint(0);
       try { au.currentTime = 0; } catch (e) {}
       var p = au.play();
-      if (p && p.catch) p.catch(function () { voice = false; sp.classList.remove('sp-speaking'); textRun(); });
+      if (p && p.catch) p.catch(function () {
+        if (!voice) return;                    /* stopped on purpose, or superseded */
+        voice = false; sp.classList.remove('sp-speaking');
+        if (greet) greet.classList.remove('is-talking');
+        textRun();
+      });
     }
     function voiceStop() {
       voice = false;
       sp.classList.remove('sp-speaking');
+      if (greet) greet.classList.remove('is-talking');
       try { au.pause(); } catch (e) {}
     }
 
@@ -186,15 +295,26 @@
       });
     }
 
-    /* the browser may allow it; iOS will not until a tap, and then the chip does it */
-    timers.push(setTimeout(function () {
-      if (!au) { textRun(); return; }
-      var p = au.play();
-      if (p && p.then) {
-        p.then(function () { voice = true; sp.classList.add('sp-speaking'); })
-         .catch(function () { sp.classList.add('sp-muted'); textRun(); });
-      } else { textRun(); }
-    }, 1900));
+    /* the intro first, then the voice (a browser may allow it; iOS will not
+       until a tap, and then the chip does it) */
+    playIntro(sp).then(function () {
+      timers.push(setTimeout(function () {
+        if (!au) { textRun(); return; }
+        var p = au.play();
+        if (p && p.then) {
+          p.then(function () {
+            if (voice) return;                 /* a tap already started it */
+            voice = true;
+            sp.classList.add('sp-speaking');
+            if (greet) greet.classList.add('is-talking');
+          }).catch(function () {
+            if (voice) return;                 /* a tap already started it */
+            sp.classList.add('sp-muted');
+            textRun();
+          });
+        } else { textRun(); }
+      }, 260));
+    });
 
     if (chip) chip.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -204,7 +324,6 @@
       e.stopPropagation();
       if (voice) voiceStop(); else voiceRun();
     });
-    /* anywhere else on the splash: show the button straight away */
     sp.addEventListener('click', function (e) {
       if (e.target.closest('.sp-btn') || e.target.closest('.sp-say') || e.target.closest('.sp-mascot')) return;
       done();
@@ -215,12 +334,17 @@
     return {
       raw: '<div class="splash">' +
         '<div class="sp-glow"></div>' +
+        '<div class="sp-aurora"></div>' +
         '<div class="sp-stage"><div class="sp-lockup">' +
-        '<div class="sp-scene">' + spScene() + '</div>' +
+        '<div class="sp-scene">' +
+          '<div class="sp-door" aria-hidden="true"></div>' +
+          spScene() +
+          '<div class="sp-burst" aria-hidden="true"></div>' +
+        '</div>' +
         '<p class="sp-slogan">خطوتك من الدار <em>للاستقرار</em></p>' +
         '</div></div>' +
-        '<div class="sp-foot">' + spGreeter() +
-        '<button class="sp-btn" data-act="sp-go">يلا نبدأ</button></div>' +
+        spMascot() +
+        '<div class="sp-foot"><button class="sp-btn" data-act="sp-go">يلا نبدأ</button></div>' +
         '</div>',
       after: startGreet,
     };
