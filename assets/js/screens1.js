@@ -108,9 +108,20 @@
       '<div class="sp-mascot" id="sp-mascot" role="button" tabindex="0" aria-label="ناف — دوس تسمعه">' +
         '<span class="sp-halo" aria-hidden="true"></span>' +
         '<div class="sp-figure" id="sp-figure">' +
-          '<img class="sp-body" src="assets/img/mascot-840.png" width="498" height="840" alt="ناف" decoding="async" ' +
-            'srcset="assets/img/mascot-320.png 190w, assets/img/mascot-560.png 332w, assets/img/mascot-840.png 498w" ' +
-            'sizes="(max-height:700px) 120px, 230px">' +
+          '<div class="sp-puppet" id="sp-puppet">' +
+            '<picture class="sp-body-w">' +
+              '<source type="image/webp" srcset="assets/img/mascot-body-320.webp 190w, assets/img/mascot-body-560.webp 332w, assets/img/mascot-body-840.webp 498w" ' +
+                'sizes="(max-height:700px) 120px, 230px">' +
+              '<img class="sp-body" src="assets/img/mascot-body-320.png" width="498" height="840" alt="ناف" decoding="async" ' +
+                'srcset="assets/img/mascot-body-320.png 190w, assets/img/mascot-body-560.png 332w, assets/img/mascot-body-840.png 498w" ' +
+                'sizes="(max-height:700px) 120px, 230px">' +
+            '</picture>' +
+            '<picture class="sp-hand-w">' +
+              '<source type="image/webp" srcset="assets/img/mascot-hand.webp">' +
+              '<img class="sp-hand" id="sp-hand" src="assets/img/mascot-hand.png" width="192" height="230" alt="" aria-hidden="true" decoding="async">' +
+            '</picture>' +
+            '<span class="sp-face" aria-hidden="true"><i class="sp-lips"></i><i class="sp-mouth"></i><i class="sp-lid"></i></span>' +
+          '</div>' +
         '</div>' +
         '<span class="sp-shadow" aria-hidden="true"></span>' +
       '</div>' +
@@ -198,6 +209,9 @@
       .then(function () {
         greet.classList.remove('sp-arming');
         greet.classList.add('is-in');
+        /* he lands on his feet and throws the thumbs-up twice */
+        greet.classList.add('is-pump');
+        setTimeout(function () { greet.classList.remove('is-pump'); }, 820);
         if (slogan) run(slogan, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
           { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' });
         return A(run(talk, [{ opacity: 0, transform: 'translateX(-14px) scale(.94)' }, { opacity: 1, transform: 'none' }],
@@ -208,6 +222,13 @@
         mascot.style.opacity = '';
         var m = document.getElementById('sp-mascot');
         if (m) m.style.transform = '';
+        /* then he turns to the bubble, leans in and waves the free hand */
+        setTimeout(function () {
+          if (!greet.isConnected) return;
+          greet.classList.add('is-lean', 'is-wave');
+          setTimeout(function () { greet.classList.remove('is-wave'); }, 1560);
+          setTimeout(function () { greet.classList.remove('is-lean'); }, 2400);
+        }, 260);
       });
   }
 
@@ -231,6 +252,17 @@
       var talk0 = document.getElementById('sp-talk');
       if (talk0) talk0.classList.add('is-in');
       sp.classList.add('sp-done');
+      /* he still greets you on the way back in */
+      setTimeout(function () {
+        if (!greet) return;
+        greet.classList.add('is-pump');
+        setTimeout(function () { greet.classList.remove('is-pump'); }, 820);
+      }, 220);
+      setTimeout(function () {
+        if (!greet) return;
+        greet.classList.add('is-wave');
+        setTimeout(function () { greet.classList.remove('is-wave'); }, 1560);
+      }, 1050);
       return;
     }
 
@@ -240,6 +272,12 @@
       void line.offsetWidth;
       line.textContent = GREET[i];
       line.classList.add('in');
+      if (greet && !greet.classList.contains('is-launching')) {
+        greet.classList.remove('is-nod');
+        void greet.offsetWidth;
+        greet.classList.add('is-nod');
+        setTimeout(function () { greet.classList.remove('is-nod'); }, 450);
+      }
     }
     function clearTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
     function done() {
@@ -248,7 +286,7 @@
       sp.classList.add('sp-done');
       if (mascot) {
         mascot.classList.add('is-cheer');
-        setTimeout(function () { mascot.classList.remove('is-cheer'); }, 900);
+        setTimeout(function () { mascot.classList.remove('is-cheer'); }, 960);
       }
     }
     function textRun() {
@@ -329,6 +367,18 @@
       done();
     });
   }
+
+  /* the «يلا نبدأ» beat: he gathers himself, hops, and the door opens as he lands */
+  N.spLaunch = function (cb) {
+    var m = document.getElementById('sp-mascot');
+    var sp = document.querySelector('.splash');
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!m || reduce) { cb(); return; }
+    if (sp) sp.classList.add('sp-launching');
+    m.classList.remove('is-cheer');
+    m.classList.add('is-launch');
+    setTimeout(cb, 470);
+  };
 
   N.route('/splash', function () {
     return {

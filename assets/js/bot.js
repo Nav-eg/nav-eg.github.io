@@ -587,7 +587,9 @@
   }
 
   /* ---------- shell ---------- */
-  var FACE = '<img class="bot-face" src="assets/img/mascot-face-256.png" alt="" width="52" height="52" decoding="async">';
+  var FACE = '<span class="bot-face-w">' +
+    '<img class="bot-face" src="assets/img/mascot-face-256.png" alt="" width="52" height="52" decoding="async">' +
+    '<i class="bot-glow" aria-hidden="true"></i><i class="bot-lid" aria-hidden="true"></i></span>';
   var fab, wrap, log, quick, input, opened = false, greeted = false;
 
   function build() {

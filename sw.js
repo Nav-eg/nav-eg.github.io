@@ -1,4 +1,4 @@
-const CACHE = 'nav-v47';
+const CACHE = 'nav-v48';
 const SHELL = [
   './',
   'index.html',
@@ -21,7 +21,9 @@ const SHELL = [
   'assets/icons/apple-touch-icon.png',
   'assets/img/mascot-320.png',
   'assets/img/mascot-560.png',
-  'assets/img/mascot-840.png',
+  'assets/img/mascot-body-320.png',
+  'assets/img/mascot-body-560.png',
+  'assets/img/mascot-hand.png',
   'assets/img/mascot-head-256.png',
   'assets/img/mascot-face-256.png',
   'assets/audio/nav-intro.mp3',

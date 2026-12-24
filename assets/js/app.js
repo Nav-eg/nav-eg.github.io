@@ -198,6 +198,7 @@
 
 
   /* ---------------- camera push through the logo door ---------------- */
+  var spGoing = false;
   function zoomThroughDoor(dest) {
     var stage = document.querySelector('.sp-stage');
     var logo = document.querySelector('.sp-logo img');
@@ -263,11 +264,15 @@
       return;
     }
     if (act === 'sp-go') {
+      if (spGoing) return;
+      spGoing = true;
       S.flags.splashSeen = true; save();
       var dest = S.profile ? '#/home' : '#/welcome';
       var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduce) { location.replace(dest); return; }
-      zoomThroughDoor(dest);
+      var launch = window.__NAV && window.__NAV.spLaunch;
+      if (launch) launch(function () { zoomThroughDoor(dest); });
+      else zoomThroughDoor(dest);
       return;
     }
     if (act === 'install') { doInstall(); return; }
