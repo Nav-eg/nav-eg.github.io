@@ -166,10 +166,17 @@
   function splashScene() {
     if (INTRO !== 'video') return splashSceneCss();
     return '<div class="splash sp-video" id="splash">' +
-      '<video class="sp-film" id="sp-film" muted playsinline autoplay preload="auto" ' +
-        'poster="assets/img/nav-intro-poster.jpg" disablepictureinpicture disableremoteplayback aria-label="ناف">' +
+      /* his film, whole and uncropped, over a blurred copy of itself so no bar is visible */
+      '<video class="sp-film-bg" aria-hidden="true" muted playsinline autoplay preload="auto" ' +
+        'poster="assets/img/nav-intro-poster.jpg" disableremoteplayback>' +
         '<source src="assets/video/nav-intro.mp4" type="video/mp4">' +
       '</video>' +
+      '<div class="sp-film-box">' +
+        '<video class="sp-film" id="sp-film" muted playsinline autoplay preload="auto" ' +
+          'poster="assets/img/nav-intro-poster.jpg" disablepictureinpicture disableremoteplayback aria-label="ناف">' +
+          '<source src="assets/video/nav-intro.mp4" type="video/mp4">' +
+        '</video>' +
+      '</div>' +
       '<div class="sp-foot"><button class="sp-btn" id="sp-btn" type="button" data-act="sp-go">يلا نبدأ</button></div>' +
       '<audio id="sp-voice" preload="auto" playsinline>' +
         '<source src="assets/audio/nav-intro.m4a" type="audio/mp4">' +

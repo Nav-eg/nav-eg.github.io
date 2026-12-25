@@ -510,10 +510,10 @@
       if (!n) return;
       if (t.indexOf(' ' + n + ' ') > -1) { s += 3 + n.length / 6; return; }
       if (n.indexOf(' ') > -1) { if (t.indexOf(n) > -1) { s += 3 + n.length / 6; return; } }
-      else if (n.length > 4 && t.indexOf(n) > -1) { s += 2; return; }
+      else if (n.length >= 3 && t.indexOf(n) > -1) { s += 2; return; }
       for (var i = 0; i < words.length; i++) {
         var w = words[i];
-        var bare = w.replace(/^ال/, '');
+        var bare = w.replace(/^و/, '').replace(/^ال/, '').replace(/^و/, '');
         if (w.length < 3) continue;
         if (n.length >= 3 && w.indexOf(n) === 0) { s += 2.2; return; }
         if (n.length >= 4 && n.indexOf(w) === 0) { s += 1.6; return; }
@@ -586,87 +586,97 @@
     return h;
   }
 
-  /* ---------- shell ---------- */
+  /* ---------- NAV himself, sitting at the bottom ---------- */
   var FACE = '<span class="bot-face-w">' +
     '<img class="bot-face" src="assets/img/mascot-face-256.png" alt="" width="52" height="52" decoding="async">' +
     '<i class="bot-glow" aria-hidden="true"></i><i class="bot-lid" aria-hidden="true"></i></span>';
-  var fab, wrap, log, quick, input, opened = false, greeted = false;
 
-  function build() {
+  var fab, log, quick, input;
+
+  /* ---------- the conversation lives on the phone only ---------- */
+  var KEY = 'nav.bot';
+  var HIST = (function () { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } })();
+  function saveHist() { try { localStorage.setItem(KEY, JSON.stringify(HIST.slice(-80))); } catch (e) {} }
+  function rec(m) { HIST.push(m); saveHist(); }
+
+  function buildBuddy() {
     fab = document.createElement('button');
-    fab.className = 'bot-fab';
+    fab.className = 'nav-buddy';
     fab.type = 'button';
-    fab.setAttribute('aria-label', 'مساعد NAV');
-    fab.innerHTML = FACE + '<span class="bot-fab-txt">مساعد</span>';
+    fab.setAttribute('aria-label', 'افتح شات ناف');
+    fab.innerHTML =
+      '<picture class="nav-buddy-pic">' +
+        '<source type="image/webp" srcset="assets/img/mascot-320.webp 190w, assets/img/mascot-560.webp 332w" sizes="112px">' +
+        '<img src="assets/img/mascot-320.png" width="190" height="320" alt="" decoding="async">' +
+        '<i class="nav-buddy-lid" aria-hidden="true"></i>' +
+      '</picture>';
     document.body.appendChild(fab);
-
-    wrap = document.createElement('div');
-    wrap.className = 'bot-wrap';
-    wrap.innerHTML =
-      '<div class="bot-veil" data-bot-close="1"></div>' +
-      '<section class="bot-sheet" role="dialog" aria-modal="true" aria-label="مساعد NAV">' +
-        '<header class="bot-head">' +
-          '<span class="bot-ava">' + FACE + '</span>' +
-          '<div class="bot-id"><b>مساعد NAV</b><span>مساعد آلي · بيرد من معلومات التطبيق</span></div>' +
-          '<button class="bot-x" type="button" data-bot-close="1" aria-label="اقفل">' + ICO.close + '</button>' +
-        '</header>' +
-        '<div class="bot-safety"><button type="button" data-bot-crisis="1">' + ICO.sos + ' محتاج مساعدة دلوقتي</button></div>' +
-        '<div class="bot-log" id="bot-log" aria-live="polite"></div>' +
-        '<div class="bot-quick" id="bot-quick"></div>' +
-        '<form class="bot-in" id="bot-form">' +
-          '<input id="bot-text" type="text" autocomplete="off" placeholder="اكتب سؤالك…" aria-label="سؤالك">' +
-          '<button type="submit" aria-label="ابعت">' + ICO.send + '</button>' +
-        '</form>' +
-      '</section>';
-    document.body.appendChild(wrap);
-    log = wrap.querySelector('#bot-log');
-    quick = wrap.querySelector('#bot-quick');
-    input = wrap.querySelector('#bot-text');
-
-    fab.addEventListener('click', open);
-    wrap.addEventListener('click', function (e) {
-      if (e.target.closest('[data-bot-close]')) { close(); return; }
-      if (e.target.closest('[data-bot-crisis]')) { send('محتاج مساعدة دلوقتي', 'محتاج مساعدة دلوقتي', 'crisis'); return; }
-      var nav = e.target.closest('[data-bot-nav]');
-      if (nav) { close(); }
+    fab.addEventListener('click', function () {
+      fab.classList.add('is-tap');
+      setTimeout(function () { fab.classList.remove('is-tap'); }, 340);
+      location.hash = '#/nav';
     });
-    wrap.querySelector('#bot-form').addEventListener('submit', function (e) {
-      e.preventDefault();
-      send(input.value);
-    });
-    quick.addEventListener('click', function (e) {
+  }
+
+  /* ---------- the chat screen ---------- */
+  var BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
+
+  function chatScene() {
+    return '<div class="nav-chat" id="nav-chat">' +
+      '<header class="nav-chat-head">' +
+        '<a class="nav-chat-back" href="#/home" aria-label="رجوع">' + BACK + '</a>' +
+        '<span class="nav-chat-ava">' + FACE + '</span>' +
+        '<div class="nav-chat-id"><b>ناف</b><span>معاك على طول · على موبايلك بس</span></div>' +
+      '</header>' +
+      '<div class="nav-chat-log" id="nav-log" aria-live="polite"></div>' +
+      '<div class="nav-chat-quick" id="nav-quick"></div>' +
+      '<form class="nav-chat-in" id="nav-form" autocomplete="off">' +
+        '<input id="nav-text" type="text" placeholder="اكتب لناف…" aria-label="رسالتك">' +
+        '<button type="submit" aria-label="ابعت">' + ICO.send + '</button>' +
+      '</form>' +
+    '</div>';
+  }
+
+  function mount() {
+    log = document.getElementById('nav-log');
+    quick = document.getElementById('nav-quick');
+    input = document.getElementById('nav-text');
+    if (!log) return;
+    log.innerHTML = '';
+    if (HIST.length) HIST.forEach(paint);
+    else greet();
+    var f = document.getElementById('nav-form');
+    if (f) f.addEventListener('submit', function (e) { e.preventDefault(); send(input.value); });
+    if (quick) quick.addEventListener('click', function (e) {
       var b = e.target.closest('[data-ask]');
       if (b) send(b.getAttribute('data-ask'), b.getAttribute('data-ask'));
     });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && opened) close();
-    });
-    sync();
+    setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) {} }, 280);
   }
 
-  /* ---------- open / close ---------- */
-  function open() {
-    opened = true;
-    wrap.classList.add('on');
-    document.documentElement.classList.add('bot-open');
-    if (!greeted) { greeted = true; greet(); }
-    setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) {} }, 320);
-  }
-  function close() {
-    opened = false;
-    wrap.classList.remove('on');
-    document.documentElement.classList.remove('bot-open');
+  function paint(m) {
+    if (m.w === 'me') { add(bubble('me', '<p>' + escapeHtml(m.t) + '</p>')); return; }
+    var e = m.id ? byId(m.id) : null;
+    if (e) add(bubble('nav', answerHtml(e)));
+    else add(bubble('nav', '<p>' + (m.t || '').replace(/\n/g, '<br>') + '</p>'));
   }
 
   function greet() {
     typing().then(function () {
-      add(bubble('bot',
-        '<p>أهلاً، أنا مساعد NAV. اسألني عن السكن، الشغل، حقوقك، أو إزاي تقدّم طلب — وبجاوبك من معلومات التطبيق.</p>'));
+      var name = '';
+      try {
+        var st = JSON.parse(localStorage.getItem('nav.v1') || '{}');
+        name = (st.profile && st.profile.name) ? (' يا ' + st.profile.name) : '';
+      } catch (e) {}
+      var hi = 'أهلاً' + name + '! أنا ناف.\nمعاك في السكن، الشغل، حقوقك، والدعم — اسألني أي حاجة وأنا أكمّل معاك.';
+      add(bubble('nav', '<p>' + hi.replace(/\n/g, '<br>') + '</p>'));
+      rec({ w: 'nav', t: hi });
       setQuick(QUICK);
     });
   }
 
   function setQuick(ids) {
+    if (!quick) return;
     var items = ids.map(byId).filter(Boolean);
     quick.innerHTML = items.map(function (e, i) {
       return '<button type="button" class="bot-chip" data-ask="' + e.q + '" style="--i:' + i + '">' + e.q + '</button>';
@@ -674,7 +684,6 @@
     quick.classList.toggle('has', items.length > 0);
   }
 
-  /* ---------- messages ---------- */
   function add(el) {
     log.appendChild(el);
     log.scrollTo({ top: log.scrollHeight, behavior: 'smooth' });
@@ -688,43 +697,51 @@
       setTimeout(function () { el.remove(); res(); }, 520);
     });
   }
+
+  var FALLBACK = 'مش متأكد إني فهمت السؤال ده. أنا معاك في أربع حاجات: السكن، الشغل، حقوقك، والدعم. اختار واحد وأنا أكمّل معاك من غير ما تدور.';
+
   function send(text, shown, force) {
     var q = (text || '').trim();
-    if (!q) return;
+    if (!q || !log) return;
     input.value = '';
     add(bubble('me', '<p>' + escapeHtml(shown || q) + '</p>'));
+    rec({ w: 'me', t: shown || q });
     setQuick([]);
     var safe = safetyRoute(q);
     var hit = force ? byId(force) : (safe ? byId(safe) : find(q));
     typing().then(function () {
       if (hit) {
-        add(bubble('bot', answerHtml(hit)));
+        add(bubble('nav', answerHtml(hit)));
+        rec({ w: 'nav', id: hit.id });
         setQuick((hit.next || []).slice(0, 3));
       } else {
-        add(bubble('bot',
-          '<p>السؤال ده مش عندي له إجابة مكتوبة. اللي بعرفه: السكن، الشغل، حقوقك والأوراق، الدعم، وجوانب التطبيق نفسه (التثبيت، طلباتي، الخصوصية).\nجرّب تقرب السؤال من واحد من دول:</p>'));
+        add(bubble('nav', '<p>' + FALLBACK + '</p>'));
+        rec({ w: 'nav', t: FALLBACK });
         setQuick(nearest(q, 3));
       }
     });
   }
+
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
 
-  /* ---------- show only inside the app ---------- */
+  /* ---------- where the buddy lives ---------- */
   function sync() {
     var h = (location.hash || '').replace(/^#/, '');
     var pre = !h || h === '/' || h.indexOf('/splash') === 0 || h.indexOf('/welcome') === 0;
-    var busy = h.indexOf('/support/chat') === 0;
-    var show = !pre && !busy;
-    document.documentElement.classList.toggle('bot-hidden', !show);
-    if (!show && opened) close();
+    var chat = h.indexOf('/nav') === 0 || h.indexOf('/support/chat') === 0;
+    document.documentElement.classList.toggle('bot-hidden', pre || chat);
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
-  else build();
+  if (window.__NAV && window.__NAV.route) {
+    window.__NAV.route('/nav', function () { return { raw: chatScene(), after: mount }; });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildBuddy);
+  else buildBuddy();
   window.addEventListener('hashchange', sync);
-  window.__NAV_BOT = { sync: sync, open: open, close: close, count: KB.length, ask: function (q) { var h = find(q); return h ? h.id : null; }, route: function (q) { var c = safetyRoute(q); if (c) return c; var h = find(q); return h ? h.id : null; }, safety: safetyRoute };
+  window.__NAV_BOT = { sync: sync, count: KB.length, ask: function (q) { var h = find(q); return h ? h.id : null; }, route: function (q) { var c = safetyRoute(q); if (c) return c; var h = find(q); return h ? h.id : null; }, safety: safetyRoute, reset: function () { HIST = []; saveHist(); } };
 })();

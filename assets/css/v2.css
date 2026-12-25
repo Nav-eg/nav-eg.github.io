@@ -652,5 +652,59 @@ html.bot-hidden .bot-wrap{display:none}
 }
 
 /* ============ the splash is his film ============ */
-.splash.sp-video{background:#12052a}
-.sp-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#12052a;display:block}
+.splash.sp-video{background:#12052a;overflow:hidden}
+/* the blurred copy is the same film at the same box, scaled up and heavily blurred:
+   it carries the film's own colours, so the sharp frame has nothing to step out of */
+.sp-film-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;box-sizing:border-box;
+  padding:max(20px,5vh) max(18px,5vw);
+  filter:blur(46px) saturate(1.04);transform:scale(1.5);display:block;pointer-events:none}
+.sp-film-box{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  padding:max(20px,5vh) max(18px,5vw);z-index:1}
+.sp-film{width:100%;height:100%;object-fit:contain;display:block;background:transparent;
+  --fade:96px;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fade),#000 calc(100% - var(--fade)),transparent 100%),linear-gradient(to bottom,transparent 0,#000 var(--fade),#000 calc(100% - var(--fade)),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 var(--fade),#000 calc(100% - var(--fade)),transparent 100%),linear-gradient(to bottom,transparent 0,#000 var(--fade),#000 calc(100% - var(--fade)),transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+
+/* ============ NAV at the bottom, like a friend who is always there ============ */
+.nav-buddy{
+  position:fixed;z-index:180;left:14px;bottom:calc(76px + var(--safe-b));
+  width:76px;padding:0;border:0;background:none;cursor:pointer;
+  transform-origin:50% 100%;
+  animation:buddyBreath 3.8s ease-in-out infinite;
+  filter:drop-shadow(0 14px 18px rgba(10,19,48,.42));
+  transition:transform .26s var(--e-spring)
+}
+.nav-buddy-pic{position:relative;display:block}
+.nav-buddy-pic img{display:block;width:100%;height:auto}
+.nav-buddy-lid{position:absolute;left:33%;top:19%;width:41%;height:11%;border-radius:44%/54%;background:#07030F;opacity:0;animation:buddyBlink 6.4s linear infinite}
+@keyframes buddyBlink{0%,93.4%,100%{opacity:0}94.6%,96.2%{opacity:.95}}
+@keyframes buddyBreath{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-3px) scale(1.012,.986)}}
+.nav-buddy:active,.nav-buddy.is-tap{animation:none;transform:translateY(-7px) scale(.93)}
+.nav-buddy:focus-visible{outline:2px solid var(--orange);outline-offset:4px;border-radius:16px}
+html.bot-hidden .nav-buddy{display:none}
+@media (min-width:900px){.nav-buddy{left:max(14px,calc(50% - 220px));bottom:108px}}
+
+/* the chat screen */
+.nav-chat{
+  position:fixed;inset:0;z-index:200;max-width:460px;margin:0 auto;
+  display:flex;flex-direction:column;background:var(--bg)
+}
+.nav-chat-head{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--navy);color:#fff}
+.nav-chat-back{width:34px;height:34px;display:grid;place-items:center;color:#fff;opacity:.88;flex:0 0 auto}
+.nav-chat-back svg{width:22px;height:22px}
+.nav-chat-ava{width:42px;height:42px;border-radius:13px;overflow:hidden;flex:0 0 auto;box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+.nav-chat-ava .bot-face-w{position:relative;display:block;width:100%;height:100%}
+.nav-chat-ava .bot-face{width:100%;height:100%;object-fit:cover;display:block}
+.nav-chat-id{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.nav-chat-id b{font-size:15px}
+.nav-chat-id span{font-size:11.5px;color:rgba(255,255,255,.6)}
+.nav-chat-log{flex:1;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:16px 14px 8px;scrollbar-width:none}
+.nav-chat-log::-webkit-scrollbar{display:none}
+.nav-chat-quick{display:flex;gap:8px;overflow-x:auto;padding:6px 14px 10px;scrollbar-width:none}
+.nav-chat-quick::-webkit-scrollbar{display:none}
+.nav-chat-in{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + var(--safe-b));background:#fff;border-top:1px solid var(--line)}
+.nav-chat-in input{flex:1;height:46px;border-radius:999px;border:1px solid var(--line);background:var(--bg);padding:0 16px;font-size:14px;outline:none}
+.nav-chat-in input:focus{border-color:rgba(91,33,182,.35)}
+.nav-chat-in button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--navy-3),var(--navy));color:#fff;flex:0 0 auto}
+.nav-chat-in button svg{width:20px;height:20px}
