@@ -650,3 +650,7 @@ html.bot-hidden .bot-wrap{display:none}
   .bot-fab{left:max(16px,calc(50% - 214px));bottom:104px}
   .bot-sheet{height:min(72vh,600px);border-radius:30px;bottom:16px;box-shadow:0 30px 70px -30px rgba(10,26,47,.6)}
 }
+
+/* ============ the splash is his film ============ */
+.splash.sp-video{background:#12052a}
+.sp-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#12052a;display:block}

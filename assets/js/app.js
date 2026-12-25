@@ -233,8 +233,20 @@
         S.flags.splashSeen = true; save();
         var sp = document.querySelector('.splash');
         if (!sp) { location.replace(dest); return; }
-        sp.classList.add('sp-out');
-        setTimeout(function () { location.replace(dest); }, 300);
+        /* his last frame stays on top while the app paints, then fades away:
+           no white gap between the film and the app */
+        var ghost = document.createElement('img');
+        ghost.src = 'assets/img/nav-intro-poster.jpg';
+        ghost.alt = '';
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:9999;' +
+          'pointer-events:none;transition:opacity .5s ease;opacity:1';
+        document.body.appendChild(ghost);
+        location.replace(dest);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { ghost.style.opacity = '0'; });
+        });
+        setTimeout(function () { if (ghost.parentNode) ghost.parentNode.removeChild(ghost); }, 900);
       };
       var gate = window.__NAV && window.__NAV.spEnter;
       if (gate) gate(enter); else enter();

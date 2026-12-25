@@ -1,4 +1,4 @@
-const CACHE = 'nav-v57';
+const CACHE = 'nav-v60';
 const SHELL = [
   './',
   'index.html',
@@ -27,6 +27,8 @@ const SHELL = [
   'assets/img/door-192.png',
   'assets/img/mascot-head-256.png',
   'assets/img/mascot-face-256.png',
+  'assets/video/nav-intro.mp4',
+  'assets/img/nav-intro-poster.jpg',
   'assets/audio/nav-intro.mp3',
   'assets/audio/nav-intro.ogg'
 ];
