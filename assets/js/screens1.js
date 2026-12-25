@@ -172,8 +172,8 @@
       '</video>' +
       '<div class="sp-foot"><button class="sp-btn" id="sp-btn" type="button" data-act="sp-go">يلا نبدأ</button></div>' +
       '<audio id="sp-voice" preload="auto" playsinline>' +
-        '<source src="assets/audio/nav-intro.mp3" type="audio/mpeg">' +
-        '<source src="assets/audio/nav-intro.ogg" type="audio/ogg">' +
+        '<source src="assets/audio/nav-intro.m4a" type="audio/mp4">' +
+        '<source src="assets/audio/nav-intro.ogg" type="audio/ogg; codecs=opus">' +
       '</audio>' +
       '</div>';
   }
@@ -245,8 +245,8 @@
       '<div class="sp-hero" id="sp-hero">' + heroFigure() + '</div>' +
       '<div class="sp-foot"><button class="sp-btn" id="sp-btn" type="button" data-act="sp-go">يلا نبدأ</button></div>' +
       '<audio id="sp-voice" preload="auto" playsinline>' +
-        '<source src="assets/audio/nav-intro.mp3" type="audio/mpeg">' +
-        '<source src="assets/audio/nav-intro.ogg" type="audio/ogg">' +
+        '<source src="assets/audio/nav-intro.m4a" type="audio/mp4">' +
+        '<source src="assets/audio/nav-intro.ogg" type="audio/ogg; codecs=opus">' +
       '</audio>' +
       '</div>';
   }
@@ -601,7 +601,8 @@
       done = true;
       talkStop();
       sp.classList.remove('is-talking');
-      cb();
+      /* his take ends on the word: hold the frame a beat so nothing is clipped */
+      setTimeout(cb, 320);
     }
     au.addEventListener('ended', finish);
     au.addEventListener('error', finish);
