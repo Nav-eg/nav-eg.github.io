@@ -93,9 +93,9 @@
     h = h || 138;
     var id = 'hg' + Math.random().toString(36).slice(2, 6);
     var gid = 'gl' + Math.random().toString(36).slice(2, 6);
-    var top = tone === 'job' ? '#2A1B72' : '#0A1A2F';
-    var mid = tone === 'job' ? '#4C1D95' : '#1B1464';
-    var end = tone === 'job' ? '#7C3AED' : '#6D28D9';
+    var top = tone === 'job' ? '#2A1B72' : '#0C0F3A';
+    var mid = tone === 'job' ? '#4C1D95' : '#141147';
+    var end = tone === 'job' ? '#7C3AED' : '#22115A';
     return '<svg class="hdr-art" viewBox="0 0 390 ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2=".9" y2="1">' +
       '<stop offset="0" stop-color="' + top + '"/><stop offset=".45" stop-color="' + mid + '"/>' +

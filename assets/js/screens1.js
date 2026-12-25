@@ -166,7 +166,7 @@
   function splashScene() {
     if (INTRO !== 'video') return splashSceneCss();
     return '<div class="splash sp-video" id="splash">' +
-      '<video class="sp-film" id="sp-film" muted playsinline autoplay preload="auto" ' +
+      '<video class="sp-film" id="sp-film" playsinline preload="auto" ' +
         'poster="assets/img/nav-intro-poster.jpg" disablepictureinpicture disableremoteplayback aria-label="ناف">' +
         '<source src="assets/video/nav-intro.mp4" type="video/mp4">' +
       '</video>' +
@@ -178,44 +178,18 @@
       '</div>';
   }
 
-  function startSplashVideo(opts) {
+  /* the film carries the approved voice as its own track, so picture and voice
+     can never drift apart. iOS will not start sound without a gesture, so the
+     button IS the gesture: it is on screen from the first frame and one tap
+     starts the film with the voice. */
+  function startSplashVideo() {
     var sp = document.getElementById('splash');
     var film = document.getElementById('sp-film');
     if (!sp || !film) return;
-    var ready = false;
-    function show() {
-      if (ready) return;
-      ready = true;
-      sp.classList.add('is-live', 'is-ready');
-    }
-    /* hold his last frame and bring the button in under the mascot */
-    function end() {
-      try { film.pause(); } catch (e) {}
-      var d = film.duration;
-      if (isFinite(d) && d > 0) { try { film.currentTime = Math.max(0, d - 0.05); } catch (e) {} }
-      show();
-    }
-    var still = opts && opts.still;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still || reduce) { end(); return; }
-    film.muted = true;
-    film.addEventListener('ended', show);
-    film.addEventListener('playing', function () { sp.classList.add('is-live'); });
-    film.addEventListener('error', end);
-    var p = film.play();
-    if (p && p.catch) p.catch(end);
-    /* nothing started? autoplay is blocked: his end card and the button, no error state */
-    setTimeout(function () { if (!sp.classList.contains('is-live')) end(); }, 1200);
-    function skip() {
-      if (ready) return;
-      if (film.ended) { show(); return; }
-      end();
-    }
-    film.addEventListener('click', skip);
-    sp.addEventListener('click', function (e) {
-      var t = e.target;
-      if (t && t.id === 'sp-btn') return;
-      skip();
+    sp.classList.add('is-live', 'is-ready');
+    film.addEventListener('click', function () {
+      var b = document.getElementById('sp-btn');
+      if (b) b.click();
     });
   }
 
@@ -474,7 +448,7 @@
   }
 
   function startSplash() {
-    if (INTRO === 'video') { startSplashVideo({ still: !firstRun() }); return; }
+    if (INTRO === 'video') { startSplashVideo(); return; }
     if (!firstRun()) { endState(); return; }
     playIntro();
   }
@@ -587,28 +561,49 @@
 
   N.spEnter = function (cb) {
     var sp = document.getElementById('splash');
+    var film = document.getElementById('sp-film');
+    if (!sp) { cb(); return; }
+    if (film) {
+      /* the film is his voice too: one gesture starts both, and the app opens
+         when the voice ends */
+      if (sp.dataset.entered === '1') return;
+      sp.dataset.entered = '1';
+      sp.classList.add('is-talking');
+      var done = false;
+      function finish() {
+        if (done) return;
+        done = true;
+        sp.classList.remove('is-talking');
+        setTimeout(cb, 200);
+      }
+      film.addEventListener('ended', finish);
+      film.addEventListener('error', finish);
+      try { film.currentTime = 0; } catch (e) {}
+      film.muted = false;
+      film.volume = 1;
+      var pf = film.play();
+      if (pf && pf.catch) pf.catch(finish);
+      return;
+    }
     var au = document.getElementById('sp-voice');
     var btn = document.getElementById('sp-btn');
-    if (!sp) { cb(); return; }
-    if (sp.dataset.entered === '1' || !firstRun() || !au) { cb(); return; }
+    if (sp.dataset.entered === '1' || !au) { cb(); return; }
     sp.dataset.entered = '1';
     sp.classList.add('is-talking');
     if (btn) btn.classList.add('is-playing');
-    talkShow(au);
-    var done = false;
-    function finish() {
-      if (done) return;
-      done = true;
+    var done2 = false;
+    function finish2() {
+      if (done2) return;
+      done2 = true;
       talkStop();
       sp.classList.remove('is-talking');
-      /* his take ends on the word: hold the frame a beat so nothing is clipped */
       setTimeout(cb, 320);
     }
-    au.addEventListener('ended', finish);
-    au.addEventListener('error', finish);
+    au.addEventListener('ended', finish2);
+    au.addEventListener('error', finish2);
     try { au.currentTime = 0; } catch (e) {}
     var p = au.play();
-    if (p && p.catch) p.catch(function () { finish(); });
+    if (p && p.catch) p.catch(finish2);
   };
 
   N.route('/splash', function () {

@@ -374,6 +374,7 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
 /* ============ splash: the intro, beat for beat ============ */
 .splash{
   position:fixed;inset:0;z-index:9000;overflow:hidden;
+  height:100vh;height:100dvh;max-height:100dvh;
   background:
     radial-gradient(120% 62% at 82% -6%,rgba(255,106,43,.16) 0%,rgba(255,106,43,0) 60%),
     radial-gradient(90% 54% at 6% 104%,rgba(91,33,182,.5) 0%,rgba(91,33,182,0) 68%),
@@ -463,7 +464,7 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
 .splash.is-nod .sp-puppet{animation:spNod .44s ease-in-out 1}
 @keyframes spNod{0%,100%{transform:none}38%{transform:translateY(4px) rotate(1.3deg)}}
 /* the button */
-.sp-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 24px calc(34px + var(--safe-b));z-index:5}
+.sp-foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 24px max(28px,calc(22px + var(--safe-b)));z-index:5}
 .sp-btn{
   opacity:0;pointer-events:none;transform:translateY(14px) scale(.96);
   transition:opacity .5s var(--e-out),transform .5s var(--e-spring),box-shadow var(--t) var(--e-out);
@@ -697,3 +698,6 @@ html.bot-hidden .nav-buddy{display:none}
 .nav-chat-in input:focus{border-color:rgba(91,33,182,.35)}
 .nav-chat-in button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,var(--navy-3),var(--navy));color:#fff;flex:0 0 auto}
 .nav-chat-in button svg{width:20px;height:20px}
+
+/* while his voice plays the button steps out of the way */
+.splash.is-talking .sp-btn{opacity:0;pointer-events:none;transform:translateY(12px) scale(.97)}
