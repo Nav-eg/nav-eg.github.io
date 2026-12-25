@@ -178,18 +178,59 @@
       '</div>';
   }
 
-  /* the film carries the approved voice as its own track, so picture and voice
-     can never drift apart. iOS will not start sound without a gesture, so the
-     button IS the gesture: it is on screen from the first frame and one tap
-     starts the film with the voice. */
+  /* His order: the animation plays to its end, NAV ends up standing at the
+     bottom, and only then does he talk.  iOS will not start sound without a
+     touch, so the voice is tried the moment the film ends and, if the platform
+     refuses, the first touch on the splash unlocks it.  The button is on screen
+     the whole time and is the only way into the app: nothing enters by itself. */
   function startSplashVideo() {
     var sp = document.getElementById('splash');
     var film = document.getElementById('sp-film');
+    var voice = document.getElementById('sp-voice');
     if (!sp || !film) return;
     sp.classList.add('is-live', 'is-ready');
+
+    var spoken = false;
+    var tries = 0;
+
+    function speak() {
+      if (spoken || !voice) return;
+      tries++;
+      try { voice.currentTime = 0; } catch (e) {}
+      voice.volume = 1;
+      var p = voice.play();
+      if (p && p.then) {
+        p.then(function () {
+          spoken = true;
+          sp.dataset.spoken = '1';
+          sp.classList.add('is-speaking');
+        }, function () {
+          /* blocked: stay armed for the next touch, but never trap him here */
+          if (tries >= 3) { spoken = true; sp.dataset.spoken = '1'; }
+        });
+      } else {
+        spoken = true;
+        sp.dataset.spoken = '1';
+        sp.classList.add('is-speaking');
+      }
+    }
+    sp.__speak = speak;
+
+    film.addEventListener('ended', function () {
+      sp.dataset.anim = '1';
+      sp.classList.add('is-standing');
+      speak();
+    });
+
+    /* the animation itself is silent, so it may start on its own */
+    film.muted = true;
+    film.playsInline = true;
+    var pf = film.play();
+    if (pf && pf.catch) pf.catch(function () {});
+
+    /* a touch on the film unlocks the voice once NAV is standing; it never enters */
     film.addEventListener('click', function () {
-      var b = document.getElementById('sp-btn');
-      if (b) b.click();
+      if (sp.dataset.anim === '1' && sp.dataset.spoken !== '1') speak();
     });
   }
 
@@ -562,48 +603,21 @@
   N.spEnter = function (cb) {
     var sp = document.getElementById('splash');
     var film = document.getElementById('sp-film');
+    var voice = document.getElementById('sp-voice');
     if (!sp) { cb(); return; }
-    if (film) {
-      /* the film is his voice too: one gesture starts both, and the app opens
-         when the voice ends */
-      if (sp.dataset.entered === '1') return;
-      sp.dataset.entered = '1';
-      sp.classList.add('is-talking');
-      var done = false;
-      function finish() {
-        if (done) return;
-        done = true;
-        sp.classList.remove('is-talking');
-        setTimeout(cb, 200);
-      }
-      film.addEventListener('ended', finish);
-      film.addEventListener('error', finish);
-      try { film.currentTime = 0; } catch (e) {}
-      film.muted = false;
-      film.volume = 1;
-      var pf = film.play();
-      if (pf && pf.catch) pf.catch(finish);
+    if (sp.dataset.entered === '1') return;
+
+    /* first tap after the animation is what unlocks the sound on iOS: it makes
+       NAV talk and stays on the splash.  Every tap after that enters. */
+    if (sp.dataset.anim === '1' && sp.dataset.spoken !== '1' && sp.__speak) {
+      sp.__speak();
       return;
     }
-    var au = document.getElementById('sp-voice');
-    var btn = document.getElementById('sp-btn');
-    if (sp.dataset.entered === '1' || !au) { cb(); return; }
+
     sp.dataset.entered = '1';
-    sp.classList.add('is-talking');
-    if (btn) btn.classList.add('is-playing');
-    var done2 = false;
-    function finish2() {
-      if (done2) return;
-      done2 = true;
-      talkStop();
-      sp.classList.remove('is-talking');
-      setTimeout(cb, 320);
-    }
-    au.addEventListener('ended', finish2);
-    au.addEventListener('error', finish2);
-    try { au.currentTime = 0; } catch (e) {}
-    var p = au.play();
-    if (p && p.catch) p.catch(finish2);
+    try { if (voice) { voice.pause(); voice.currentTime = 0; } } catch (e) {}
+    try { if (film) film.pause(); } catch (e) {}
+    cb();
   };
 
   N.route('/splash', function () {

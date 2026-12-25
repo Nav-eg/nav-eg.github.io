@@ -700,4 +700,4 @@ html.bot-hidden .nav-buddy{display:none}
 .nav-chat-in button svg{width:20px;height:20px}
 
 /* while his voice plays the button steps out of the way */
-.splash.is-talking .sp-btn{opacity:0;pointer-events:none;transform:translateY(12px) scale(.97)}
+.splash.is-standing .sp-btn{opacity:1;pointer-events:auto;transform:none}
