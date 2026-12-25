@@ -740,8 +740,9 @@
     window.__NAV.route('/nav', function () { return { raw: chatScene(), after: mount }; });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildBuddy);
-  else buildBuddy();
+  function boot() { buildBuddy(); sync(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
   window.addEventListener('hashchange', sync);
   window.__NAV_BOT = { sync: sync, count: KB.length, ask: function (q) { var h = find(q); return h ? h.id : null; }, route: function (q) { var c = safetyRoute(q); if (c) return c; var h = find(q); return h ? h.id : null; }, safety: safetyRoute, reset: function () { HIST = []; saveHist(); } };
 })();
