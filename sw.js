@@ -1,4 +1,4 @@
-const CACHE = 'nav-v73';
+const CACHE = 'nav-v74';
 const SHELL = [
   './',
   'index.html',
@@ -26,11 +26,7 @@ const SHELL = [
   'assets/img/mascot-hand.png',
   'assets/img/door-192.png',
   'assets/img/mascot-head-256.png',
-  'assets/img/mascot-face-256.png',
-  'assets/video/nav-intro.mp4',
-  'assets/img/nav-intro-poster.jpg',
-  'assets/audio/nav-intro.m4a',
-  'assets/audio/nav-intro.ogg'
+  'assets/img/mascot-face-256.png'
 ];
 
 self.addEventListener('install', (e) => {
