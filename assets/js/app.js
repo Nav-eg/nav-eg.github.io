@@ -99,7 +99,7 @@
     return '<svg class="hdr-art" viewBox="0 0 390 ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
       '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2=".9" y2="1">' +
       '<stop offset="0" stop-color="' + top + '"/><stop offset=".45" stop-color="' + mid + '"/>' +
-      '<stop offset=".78" stop-color="' + (tone === 'job' ? '#5B21B6' : '#4C1D95') + '"/><stop offset="1" stop-color="' + end + '"/></linearGradient>' +
+      '<stop offset=".78" stop-color="' + (tone === 'job' ? '#5B21B6' : '#1B1250') + '"/><stop offset="1" stop-color="' + end + '"/></linearGradient>' +
       '<radialGradient id="' + gid + '" cx=".84" cy=".02" r=".72">' +
       '<stop offset="0" stop-color="#FF6A2B" stop-opacity=".18"/><stop offset="1" stop-color="#FF6A2B" stop-opacity="0"/></radialGradient></defs>' +
       '<rect width="390" height="' + h + '" fill="url(#' + id + ')"/>' +
