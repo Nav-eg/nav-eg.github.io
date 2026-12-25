@@ -690,21 +690,13 @@
     var au = document.getElementById('sp-voice');
     var chip = document.getElementById('sp-say');
     var mascot = sp.querySelector('.sp-mascot');
-    var idx = 0, timers = [], voice = false, cta = false, safety = 0;
+    var idx = 0, voice = false, cta = false, timers = [], safety = 0;
 
     function showCta() {
       if (cta) return;
       cta = true;
-      sp.classList.add('is-cta');        /* «يلا نبدأ» arrives on his line */
+      sp.classList.add('is-cta');        /* «يلا نبدأ» arrives on his last line */
     }
-
-    if (!firstRun()) {
-      line.textContent = GREET_BACK[0];
-      sp.classList.add('sp-done');
-      showCta();
-      return;
-    }
-
     function paint(i) {
       idx = i;
       line.classList.remove('in');
@@ -714,6 +706,9 @@
       if (i >= GREET.length - 1) showCta();
     }
     function clearTimers() { for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers = []; }
+
+    /* the words run on their own clock from the first moment: they never wait
+       for the audio, which iOS may refuse until a touch */
     function textRun() {
       clearTimers();
       for (var i = 1; i < CUE_TEXT.length; i++) {
@@ -721,18 +716,21 @@
       }
     }
     function voiceRun() {
+      if (!au) { textRun(); return; }
       clearTimers();
       voice = true;
       sp.classList.add('sp-speaking');
+      sp.classList.remove('sp-muted');
       paint(0);
       try { au.currentTime = 0; } catch (e) {}
       var p = au.play();
-      if (p && p.catch) p.catch(function () { voice = false; sp.classList.remove('sp-speaking'); textRun(); });
+      if (p && p.catch) p.catch(function () { voice = false; sp.classList.remove('sp-speaking'); });
     }
     function voiceStop() {
       voice = false;
       sp.classList.remove('sp-speaking');
       try { au.pause(); } catch (e) {}
+      textRun();
     }
 
     if (au) {
@@ -749,15 +747,20 @@
       });
     }
 
-    /* the platform may allow sound here; iOS will not until a tap, and then the pill does it */
-    timers.push(setTimeout(function () {
-      if (!au) { textRun(); return; }
+    textRun();                       /* line 1 now, the rest on the clock */
+    setTimeout(function () {         /* where the platform allows sound, he speaks on his own */
+      if (voice || !au) return;
       var p = au.play();
-      if (p && p.then) {
-        p.then(function () { voice = true; sp.classList.add('sp-speaking'); })
-         .catch(function () { sp.classList.add('sp-muted'); textRun(); });
-      } else { textRun(); }
-    }, 1900));
+      if (p && p.then) p.then(function () { voice = true; clearTimers(); sp.classList.add('sp-speaking'); })
+                        .catch(function () { sp.classList.add('sp-muted'); });
+    }, 600);
+
+    /* the first touch anywhere on the splash starts him; the pill still toggles */
+    sp.addEventListener('pointerdown', function (e) {
+      if (voice) return;
+      if (e.target.closest && (e.target.closest('.sp-say') || e.target.closest('.sp-mascot') || e.target.closest('.sp-btn'))) return;
+      voiceRun();
+    }, true);
 
     if (chip) chip.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -768,9 +771,7 @@
       if (voice) voiceStop(); else voiceRun();
     });
 
-    /* never trap anyone: if the voice cannot start, the button still comes */
-    safety = setTimeout(showCta, 16000);
-    sp.__showCta = showCta;
+    safety = setTimeout(showCta, 16000);   /* never trap anyone */
   }
 
   N.route('/splash', function () {
