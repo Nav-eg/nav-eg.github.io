@@ -703,12 +703,13 @@ html.bot-hidden .nav-buddy{display:none}
 .splash.is-standing .sp-btn{opacity:1;pointer-events:auto;transform:none}
 
 /* the sound mark beside NAV: the reliable way to hear him on iOS */
-.sp-sound{position:absolute;left:44%;top:64%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;
+.sp-sound{position:absolute;left:44%;top:64%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;opacity:0;pointer-events:none;
   display:grid;place-items:center;border:0;padding:0;cursor:pointer;z-index:4;
   background:rgba(244,241,255,.95);color:#2A1160;
   box-shadow:0 12px 26px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.9);
-  transition:transform .16s ease,background .2s ease,color .2s ease}
+  transition:opacity .5s ease,transform .16s ease,background .2s ease,color .2s ease}
 .sp-sound:active{transform:translate(-50%,-50%) scale(.93)}
+.splash.is-standing .sp-sound{opacity:1;pointer-events:auto}
 .sp-sound svg{width:22px;height:22px;display:block}
 .sp-sound .sp-waves{opacity:.4;transition:opacity .2s ease}
 .sp-sound.is-on{background:#FF6A2B;color:#fff;box-shadow:0 14px 28px -12px rgba(255,106,43,.85),inset 0 1px 0 rgba(255,255,255,.4)}
