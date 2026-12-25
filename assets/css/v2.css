@@ -472,7 +472,7 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
   font-weight:700;font-size:16.5px;letter-spacing:.01em;border-radius:999px;padding:17px 58px;
   box-shadow:0 20px 36px -18px rgba(242,89,27,.95),inset 0 1px 0 rgba(255,255,255,.5)
 }
-.splash.is-ready .sp-btn{opacity:1;pointer-events:auto;transform:none}
+.splash.is-cta .sp-btn{opacity:1;pointer-events:auto;transform:none}
 .sp-btn:active{transform:scale(.96);box-shadow:0 12px 24px -16px rgba(242,89,27,.9),inset 0 1px 0 rgba(255,255,255,.5)}
 .sp-btn.is-playing{background:linear-gradient(160deg,#FFB067,#FF8A3D);box-shadow:0 0 0 0 rgba(255,140,60,.6);animation:spPlay 1.6s ease-out infinite}
 @keyframes spPlay{0%{box-shadow:0 0 0 0 rgba(255,140,60,.55)}70%{box-shadow:0 0 0 16px rgba(255,140,60,0)}100%{box-shadow:0 0 0 0 rgba(255,140,60,0)}}
@@ -700,7 +700,6 @@ html.bot-hidden .nav-buddy{display:none}
 .nav-chat-in button svg{width:20px;height:20px}
 
 /* while his voice plays the button steps out of the way */
-.splash.is-standing .sp-btn{opacity:1;pointer-events:auto;transform:none}
 
 /* the sound mark beside NAV: the reliable way to hear him on iOS */
 .sp-sound{position:absolute;left:44%;top:64%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;opacity:0;pointer-events:none;

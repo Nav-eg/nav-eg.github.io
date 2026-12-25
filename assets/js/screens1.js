@@ -199,6 +199,19 @@
     if (!sp || !film) return;
     sp.classList.add('is-live', 'is-ready');
 
+    var markShown = false, ctaShown = false, ctaSafety = 0;
+
+    function showMark() {
+      if (markShown) return;
+      markShown = true;
+      sp.classList.add('is-standing');   /* the sound mark fades in beside NAV */
+    }
+    function showCta() {
+      if (ctaShown) return;
+      ctaShown = true;
+      sp.classList.add('is-cta');        /* the entry button appears on his cue */
+    }
+
     function paint() {
       if (!mark || !voice) return;
       var on = !voice.paused && !voice.ended;
@@ -222,17 +235,26 @@
     }
 
     if (voice) {
-      voice.addEventListener('play', paint);
+      voice.addEventListener('play', function () { paint(); clearTimeout(ctaSafety); });
       voice.addEventListener('pause', paint);
-      voice.addEventListener('ended', paint);
+      voice.addEventListener('ended', function () { paint(); showCta(); });
+      voice.addEventListener('timeupdate', function () {
+        if (voice.currentTime >= 10.7) showCta();
+      });
     }
     if (mark) mark.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle(); });
 
+    film.addEventListener('timeupdate', function () {
+      if (film.currentTime >= 6.45) showMark();
+    });
     film.addEventListener('ended', function () {
       sp.dataset.anim = '1';
-      sp.classList.add('is-standing');
-      speak();          /* where the platform allows it, NAV talks on his own */
+      showMark();
+      speak();
+      if (ctaSafety) clearTimeout(ctaSafety);
+      ctaSafety = setTimeout(showCta, 5000);
     });
+    setTimeout(showMark, 9000);
 
     film.muted = true;
     film.playsInline = true;
