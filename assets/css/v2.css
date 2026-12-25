@@ -408,6 +408,12 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
   transform-origin:14.38% 62.67%;opacity:0;will-change:transform,opacity;pointer-events:none}
 .sp-logo img{display:block;width:100%;height:auto}
 .sp-logo.sp-mini{width:88px;height:28.2px;left:calc(18px + env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));transform:none;opacity:1}
+/* the end lockup: wordmark centred, slogan under it, NAV standing below */
+.sp-logo.sp-lockup{width:275px;height:88.4px;left:calc(50% - 137.5px);top:36%;transform:none;opacity:1;transform-origin:0 0}
+.sp-slogan{position:absolute;left:0;right:0;top:calc(36% + 104px);margin:0;text-align:center;z-index:4;
+  font-size:25px;font-weight:800;line-height:1.2;color:var(--orange-3);letter-spacing:0;
+  opacity:0;pointer-events:none;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.sp-slogan em{font-style:normal;color:#FFC08A}
 /* the star at the end of the wordmark: it flashes, then it is the portal */
 .sp-spark{position:absolute;left:0;top:0;width:120px;height:120px;margin:-60px 0 0 -60px;opacity:0;
   transform:rotate(14deg);transform-origin:50% 50%;overflow:visible;pointer-events:none;will-change:transform,opacity}
@@ -437,6 +443,9 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
   box-shadow:0 0 7px 2px rgba(96,176,255,.62),0 0 20px 8px rgba(70,130,255,.34)}
 .splash.is-talking .sp-lips{opacity:1}
 .splash.is-talking .sp-mouth{opacity:1;animation:spMouth .19s steps(2,end) infinite alternate}
+/* when the mouth is driven by the narration itself, the loop steps aside */
+.splash.is-lipsync .sp-mouth{animation:none}
+.splash.is-lipsync .sp-puppet{animation:none}
 @keyframes spMouth{from{transform:translate(-50%,-50%) scaleY(.26) scaleX(.9)}to{transform:translate(-50%,-50%) scaleY(1) scaleX(1.02)}}
 .sp-lid{position:absolute;left:40.5%;top:21.4%;width:36.5%;height:8.6%;border-radius:46% 46% 42% 42%;
   background:#05050F;filter:blur(2.4px);opacity:0;animation:spBlink 5.6s linear infinite}
@@ -468,6 +477,8 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
 @keyframes spPlay{0%{box-shadow:0 0 0 0 rgba(255,140,60,.55)}70%{box-shadow:0 0 0 16px rgba(255,140,60,0)}100%{box-shadow:0 0 0 0 rgba(255,140,60,0)}}
 @media (max-height:700px){
   .sp-logo{width:520px;height:167px;left:calc(50% - 74.8px);top:calc(44% - 104.6px)}
+  .sp-logo.sp-lockup{width:236px;height:75.9px;left:calc(50% - 118px);top:33%}
+  .sp-slogan{top:calc(33% + 82px);font-size:21px}
   .sp-door{height:84px}
   .sp-hero{height:clamp(230px,46vh,340px);bottom:calc(96px + var(--safe-b))}
   .sp-btn{padding:15px 48px;font-size:15.5px}
