@@ -170,6 +170,14 @@
         'poster="assets/img/nav-intro-poster.jpg" disablepictureinpicture disableremoteplayback aria-label="ناف">' +
         '<source src="assets/video/nav-intro.mp4" type="video/mp4">' +
       '</video>' +
+      '<button class="sp-sound" id="sp-sound" type="button" aria-label="صوت ناف">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/>' +
+          '<g class="sp-waves" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">' +
+            '<path d="M15.2 9.1a4 4 0 0 1 0 5.8"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/>' +
+          '</g>' +
+        '</svg>' +
+      '</button>' +
       '<div class="sp-foot"><button class="sp-btn" id="sp-btn" type="button" data-act="sp-go">يلا نبدأ</button></div>' +
       '<audio id="sp-voice" preload="auto" playsinline>' +
         '<source src="assets/audio/nav-intro.m4a" type="audio/mp4">' +
@@ -187,51 +195,49 @@
     var sp = document.getElementById('splash');
     var film = document.getElementById('sp-film');
     var voice = document.getElementById('sp-voice');
+    var mark = document.getElementById('sp-sound');
     if (!sp || !film) return;
     sp.classList.add('is-live', 'is-ready');
 
-    var spoken = false;
-    var tries = 0;
+    function paint() {
+      if (!mark || !voice) return;
+      var on = !voice.paused && !voice.ended;
+      mark.classList.toggle('is-on', on);
+      mark.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
 
     function speak() {
-      if (spoken || !voice) return;
-      tries++;
-      try { voice.currentTime = 0; } catch (e) {}
+      if (!voice) return;
+      try { if (voice.ended || voice.currentTime > 0.2) voice.currentTime = 0; } catch (e) {}
       voice.volume = 1;
       var p = voice.play();
-      if (p && p.then) {
-        p.then(function () {
-          spoken = true;
-          sp.dataset.spoken = '1';
-          sp.classList.add('is-speaking');
-        }, function () {
-          /* blocked: stay armed for the next touch, but never trap him here */
-          if (tries >= 3) { spoken = true; sp.dataset.spoken = '1'; }
-        });
-      } else {
-        spoken = true;
-        sp.dataset.spoken = '1';
-        sp.classList.add('is-speaking');
-      }
+      if (p && p.then) p.then(paint, function () { paint(); });
+      paint();
     }
-    sp.__speak = speak;
+
+    function toggle() {
+      if (!voice) return;
+      if (!voice.paused && !voice.ended) { voice.pause(); paint(); return; }
+      speak();
+    }
+
+    if (voice) {
+      voice.addEventListener('play', paint);
+      voice.addEventListener('pause', paint);
+      voice.addEventListener('ended', paint);
+    }
+    if (mark) mark.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); toggle(); });
 
     film.addEventListener('ended', function () {
       sp.dataset.anim = '1';
       sp.classList.add('is-standing');
-      speak();
+      speak();          /* where the platform allows it, NAV talks on his own */
     });
 
-    /* the animation itself is silent, so it may start on its own */
     film.muted = true;
     film.playsInline = true;
     var pf = film.play();
     if (pf && pf.catch) pf.catch(function () {});
-
-    /* a touch on the film unlocks the voice once NAV is standing; it never enters */
-    film.addEventListener('click', function () {
-      if (sp.dataset.anim === '1' && sp.dataset.spoken !== '1') speak();
-    });
   }
 
   function splashSceneCss() {
@@ -606,14 +612,6 @@
     var voice = document.getElementById('sp-voice');
     if (!sp) { cb(); return; }
     if (sp.dataset.entered === '1') return;
-
-    /* first tap after the animation is what unlocks the sound on iOS: it makes
-       NAV talk and stays on the splash.  Every tap after that enters. */
-    if (sp.dataset.anim === '1' && sp.dataset.spoken !== '1' && sp.__speak) {
-      sp.__speak();
-      return;
-    }
-
     sp.dataset.entered = '1';
     try { if (voice) { voice.pause(); voice.currentTime = 0; } } catch (e) {}
     try { if (film) film.pause(); } catch (e) {}
