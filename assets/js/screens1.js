@@ -157,9 +157,9 @@
   function figureInner() {
     return '<div class="sp-puppet">' +
       '<picture class="sp-body-w">' +
-        '<source type="image/webp" srcset="assets/img/mascot-body-320.webp 190w, assets/img/mascot-body-560.webp 332w, assets/img/mascot-body-840.webp 498w" sizes="52vh">' +
-        '<img class="sp-body" src="assets/img/mascot-body-320.png" width="498" height="840" alt="ناف" decoding="async" ' +
-          'srcset="assets/img/mascot-body-320.png 190w, assets/img/mascot-body-560.png 332w, assets/img/mascot-body-840.png 498w" sizes="52vh">' +
+        '<source type="image/webp" srcset="assets/img/mascot-body2-320.webp 190w, assets/img/mascot-body2-560.webp 332w, assets/img/mascot-body2-840.webp 498w" sizes="52vh">' +
+        '<img class="sp-body" src="assets/img/mascot-body2-320.png" width="498" height="840" alt="ناف" decoding="async" ' +
+          'srcset="assets/img/mascot-body2-320.png 190w, assets/img/mascot-body2-560.png 332w, assets/img/mascot-body2-840.png 498w" sizes="52vh">' +
       '</picture>' +
       '<span class="sp-hand-w">' +
         '<img class="sp-hand sp-hand-closed" src="' + HAND.closed.src + '" width="192" height="230" alt="" aria-hidden="true" decoding="async">' +
@@ -421,6 +421,23 @@
 
   N.setPortal = setPortal;
 
+  /* pick the hand wrapper of the figure that is actually on screen */
+  function visibleHand(fallbackFig) {
+    var best = null, bestA = 0;
+    var all = document.querySelectorAll('#splash .sp-hand-w');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      var pup = el.closest ? el.closest('.sp-puppet') : null;
+      if (!pup) continue;
+      var cs = getComputedStyle(pup);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) continue;
+      var r = pup.getBoundingClientRect();
+      var a = r.width * r.height;
+      if (a > bestA) { bestA = a; best = el; }
+    }
+    return best || (fallbackFig ? fallbackFig.querySelector('.sp-hand-w') : null);
+  }
+
   /* ---- the talking performance: mouth on the audio, gestures on the lines ---- */
   function talkEls() {
     var sp = document.getElementById('splash');
@@ -428,7 +445,7 @@
     var fig = document.getElementById('sp-figure') || sp;
     return {
       sp: sp,
-      hand: fig.querySelector('.sp-hand-w'),
+      hand: visibleHand(fig),
       handOpen: fig.querySelector('.sp-hand-open'),
       handClosed: fig.querySelector('.sp-hand-closed'),
       mouth: fig.querySelector('.sp-mouth'),
@@ -485,8 +502,15 @@
     TALK.hand = E.hand.animate(frames, { duration: WAVE_MS, easing: 'ease-in-out', fill: 'both' });
     if (TALK.wave1) clearTimeout(TALK.wave1);
     if (TALK.wave2) clearTimeout(TALK.wave2);
-    TALK.wave1 = setTimeout(function () { E.hand.classList.add('is-open'); }, WAVE_OPEN);
-    TALK.wave2 = setTimeout(function () { E.hand.classList.remove('is-open'); }, WAVE_CLOSE);
+    var hands = document.querySelectorAll('#splash .sp-hand-w');
+    TALK.wave1 = setTimeout(function () {
+      E.hand.classList.add('is-open');
+      for (var i = 0; i < hands.length; i++) hands[i].classList.add('is-open');
+    }, WAVE_OPEN);
+    TALK.wave2 = setTimeout(function () {
+      E.hand.classList.remove('is-open');
+      for (var i = 0; i < hands.length; i++) hands[i].classList.remove('is-open');
+    }, WAVE_CLOSE);
   }
 
   function talkShow(au) {

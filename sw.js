@@ -1,4 +1,4 @@
-const CACHE = 'nav-v54';
+const CACHE = 'nav-v56';
 const SHELL = [
   './',
   'index.html',
