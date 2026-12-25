@@ -653,18 +653,7 @@ html.bot-hidden .bot-wrap{display:none}
 
 /* ============ the splash is his film ============ */
 .splash.sp-video{background:#12052a;overflow:hidden}
-/* the blurred copy is the same film at the same box, scaled up and heavily blurred:
-   it carries the film's own colours, so the sharp frame has nothing to step out of */
-.sp-film-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;box-sizing:border-box;
-  padding:max(20px,5vh) max(18px,5vw);
-  filter:blur(46px) saturate(1.04);transform:scale(1.5);display:block;pointer-events:none}
-.sp-film-box{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  padding:max(20px,5vh) max(18px,5vw);z-index:1}
-.sp-film{width:100%;height:100%;object-fit:contain;display:block;background:transparent;
-  --fade:96px;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fade),#000 calc(100% - var(--fade)),transparent 100%),linear-gradient(to bottom,transparent 0,#000 var(--fade),#000 calc(100% - var(--fade)),transparent 100%);
-  mask-image:linear-gradient(to right,transparent 0,#000 var(--fade),#000 calc(100% - var(--fade)),transparent 100%),linear-gradient(to bottom,transparent 0,#000 var(--fade),#000 calc(100% - var(--fade)),transparent 100%);
-  -webkit-mask-composite:source-in;mask-composite:intersect}
+.sp-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#12052a;display:block}
 
 /* ============ NAV at the bottom, like a friend who is always there ============ */
 .nav-buddy{
