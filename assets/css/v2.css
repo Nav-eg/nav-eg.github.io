@@ -432,8 +432,18 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
 .sp-puppet{position:absolute;inset:0;transform-origin:50% 96%;will-change:transform}
 .sp-body-w{display:block;width:100%;height:100%}
 .sp-body{display:block;width:100%;height:100%;filter:drop-shadow(0 26px 34px rgba(0,0,0,.55))}
-.sp-hand-w{position:absolute;left:4.02%;top:27.62%;width:38.55%;height:27.38%;pointer-events:none}
-.sp-hand{display:block;width:100%;height:100%;transform-origin:41.7% 95.6%;will-change:transform}
+.sp-hand-w{position:absolute;left:4.02%;top:27.62%;width:38.55%;height:27.38%;pointer-events:none;
+  transform-origin:41.7% 95.6%;will-change:transform}
+.sp-hand{position:absolute;left:0;width:100%;height:auto;display:block;will-change:opacity}
+.sp-hand-closed{top:0;opacity:1;transition:opacity 0s linear 0s}
+/* the palm is revealed from the wrist up, and the closed glove is dropped only
+   once the palm covers it, so no frame shows both hands at once */
+.sp-hand-open{bottom:0;transform-origin:41.7% 95.6%;transform:translateY(5%) scale(.94);
+  clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0);
+  transition:clip-path 95ms linear,-webkit-clip-path 95ms linear,transform 95ms linear}
+.sp-hand-w.is-open .sp-hand-closed{opacity:0;transition:opacity 0s linear 95ms}
+.sp-hand-w.is-open .sp-hand-open{clip-path:inset(0 0 0 0);-webkit-clip-path:inset(0 0 0 0);
+  transform:translateY(0) scale(1)}
 .sp-face{position:absolute;inset:0;pointer-events:none}
 .sp-lips{position:absolute;left:59.9%;top:29.4%;width:16.5%;height:4.8%;transform:translate(-50%,-50%);opacity:0;
   background:radial-gradient(50% 50% at 50% 50%,#07060F 0%,#07060F 54%,rgba(7,6,15,0) 80%);transition:opacity .14s linear}
@@ -453,13 +463,7 @@ body{background:var(--bg);color:var(--ink);font-feature-settings:"kern" 1}
 .splash.sp-arming .sp-lid{animation:none;opacity:0}
 @keyframes spIdle{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-8px) rotate(1.3deg)}}
 .splash.is-talking .sp-figure{animation-duration:1.6s}
-.splash.is-talking .sp-puppet{animation:spTalk .44s ease-in-out infinite}
-@keyframes spTalk{0%,100%{transform:scaleY(1) translateY(0)}50%{transform:scaleY(1.016) translateY(-1px)}}
 /* gestures: the thumbs-up on landing, the wave, the nod */
-.splash.is-pump .sp-hand{animation:spPump .8s cubic-bezier(.3,.9,.3,1) 1}
-@keyframes spPump{0%{transform:none}18%{transform:rotate(-9deg) scale(1.06)}42%{transform:rotate(7deg) scale(1.02)}64%{transform:rotate(-6deg) scale(1.05)}100%{transform:none}}
-.splash.is-wave .sp-hand{animation:spWave 1.5s ease-in-out 1}
-@keyframes spWave{0%{transform:none}14%{transform:rotate(-15deg)}32%{transform:rotate(12deg)}50%{transform:rotate(-13deg)}68%{transform:rotate(9deg)}84%{transform:rotate(-4deg)}100%{transform:none}}
 .splash.is-nod .sp-puppet{animation:spNod .44s ease-in-out 1}
 @keyframes spNod{0%,100%{transform:none}38%{transform:translateY(4px) rotate(1.3deg)}}
 /* the button */
